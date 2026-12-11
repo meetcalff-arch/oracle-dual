@@ -209,6 +209,7 @@ void emu_run_frame(void)
 const uint32_t *emu_pixels(void) { return pix; }
 
 uint8_t emu_read(uint16_t addr) { return READB(addr); }
+void emu_write(uint16_t addr, uint8_t val) { WRITEB(addr, val); }
 
 void emu_set_button(int button, bool down)
 {

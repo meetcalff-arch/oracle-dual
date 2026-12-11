@@ -85,15 +85,12 @@ static void txt(float x, float y, float scale, u32 color, const char *fmt, ...)
     C2D_TextParse(t, g_tbuf, s); C2D_TextOptimize(t);
     C2D_DrawText(t, C2D_WithColor, x, y, 0.5f, scale, scale, color);
 }
-enum { TAB_QUEST = 0, TAB_ITEMS = 1 };
-enum { ACT_B, ACT_A, ACT_TAB_QUEST, ACT_TAB_ITEMS, ACT_START, ACT_SETTINGS };
 
 typedef struct { int x, y, w, h; const char *label; int action; } Btn;
 static const Btn g_btns[] = {
     {198, 100, 50, 50, NULL,    ACT_B},
     {258,  86, 50, 50, NULL,    ACT_A},
-    {  8, 208, 72, 26, "QUEST", ACT_TAB_QUEST},
-    { 84, 208, 72, 26, "ITEMS", ACT_TAB_ITEMS},
+    {  8, 208, 72, 26, "ITEMS", ACT_TAB_ITEMS},
     {176, 208, 54, 26, "MENU",  ACT_START},
     {234, 208, 78, 26, "OPTIONS", ACT_SETTINGS},
 };
@@ -202,7 +199,7 @@ static void draw_bottom(const AgesState *s)
         txt(px + 14, py + 98, 0.40f, ink_dark, "Slot B: $%02X  Slot A: $%02X", s->slot_b, s->slot_a);
         txt(px + 14, py + 114, 0.40f, ink_dark, "Group: %02X   Room: %02X", s->group, s->room);
         txt(px + 14, py + 170, 0.38f, ink_muted, "Tap OPTIONS again to close");
-    } else if (g_tab == TAB_ITEMS) {
+    } else {
         rect(px + 56, py + 8, 70, 15, tile_bg);
         rect_outline(px + 56, py + 8, 70, 15, 1, stone_edge);
         txt(px + 72, py + 9, 0.40f, ink_dark, "ITEMS");
@@ -214,23 +211,8 @@ static void draw_bottom(const AgesState *s)
             if (id != 0) draw_item_icon(id, cx + 6, cy + 6);
             if (i == g_sel_slot) rect_outline(cx - 1, cy - 1, cw + 2, ch + 2, 2, gold_trim);
         }
-    } else if (g_tab == TAB_QUEST) {
         rect(px + 56, py + 8, 70, 15, tile_bg);
         rect_outline(px + 56, py + 8, 70, 15, 1, stone_edge);
-        txt(px + 70, py + 9, 0.40f, ink_dark, "QUEST");
-        if (s->plausible) {
-            const char *era = (s->group == 0) ? "Present" : (s->group == 1) ? "Past" : "Dungeon / Indoors";
-            rect(px + 12, py + 34, pw - 24, 38, tile_bg); rect_outline(px + 12, py + 34, pw - 24, 38, 1, tile_edge);
-            txt(px + 18, py + 38, 0.38f, ink_muted, "LIFE ENERGY");
-            txt(px + 18, py + 52, 0.46f, col(0xC8, 0x24, 0x34), "%d / %d Hearts", s->health / 4, s->max_health / 4);
-            rect(px + 12, py + 80, pw - 24, 38, tile_bg); rect_outline(px + 12, py + 80, pw - 24, 38, 1, tile_edge);
-            txt(px + 18, py + 84, 0.38f, ink_muted, "RUPEE WALLET");
-            txt(px + 18, py + 98, 0.46f, col(0x24, 0x80, 0x38), "%u Rupees", s->rupees);
-            rect(px + 12, py + 126, pw - 24, 52, tile_bg); rect_outline(px + 12, py + 126, pw - 24, 52, 1, tile_edge);
-            txt(px + 18, py + 130, 0.38f, ink_muted, "LOCATION");
-            txt(px + 18, py + 144, 0.42f, ink_dark, "Era: %s", era);
-            txt(px + 18, py + 158, 0.42f, ink_dark, "Room ID: $%02X", s->room);
-        } else txt(px + 22, py + 60, 0.44f, ink_muted, "Waiting for save file...");
     }
     const float rx = 198;
     if (s->plausible) {
@@ -258,8 +240,7 @@ static void draw_bottom(const AgesState *s)
     else txt(rx + 46, 172, 0.68f, ink_muted, "---");
     for (int i = 2; i < BTN_COUNT; i++) {
         const Btn *b = &g_btns[i];
-        bool active = (b->action == ACT_TAB_QUEST && g_tab == TAB_QUEST && !g_settings) ||
-                      (b->action == ACT_TAB_ITEMS && g_tab == TAB_ITEMS && !g_settings) ||
+        bool active = (b->action == ACT_TAB_ITEMS && !g_settings) ||
                       (b->action == ACT_SETTINGS  && g_settings);
         rect(b->x, b->y, b->w, b->h, active ? white : tab_bg);
         rect_outline(b->x, b->y, b->w, b->h, active ? 2 : 1, active ? gold_trim : stone_edge);
@@ -283,8 +264,7 @@ static void handle_touch(u32 kdown, bool plausible)
         switch (b->action) {
         case ACT_B:         select_or_swap(16, plausible); break;
         case ACT_A:         select_or_swap(17, plausible); break;
-        case ACT_TAB_QUEST: g_tab = TAB_QUEST; g_settings = false; g_sel_slot = -1; break;
-        case ACT_TAB_ITEMS: g_tab = TAB_ITEMS; g_settings = false; break;
+        case ACT_TAB_ITEMS: g_settings = false; break;
         case ACT_START:     g_hold[EMU_START] = 5; break;
         case ACT_SETTINGS:  g_settings = !g_settings; g_sel_slot = -1; break;
         }
@@ -292,7 +272,7 @@ static void handle_touch(u32 kdown, bool plausible)
     }
     if (tp.px >= 8 && tp.px < 190 && tp.py >= 6 && tp.py < 200) {
         if (g_settings) g_mode = (g_mode + 1) % MODE_COUNT;
-        else if (g_tab == TAB_ITEMS) {
+        else {
             int col_i = (tp.px - 19) / 41, row_i = (tp.py - 34) / 40;
             if (col_i >= 0 && col_i < 4 && row_i >= 0 && row_i < 4) select_or_swap(row_i * 4 + col_i, plausible);
         }

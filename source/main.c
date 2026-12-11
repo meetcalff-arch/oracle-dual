@@ -184,15 +184,6 @@ static void draw_triforce(float cx, float top_y, float sz)
     C2D_DrawTriangle(cx + sz * 0.5f, top_y + h, gold, cx, top_y + h * 2, gold, cx + sz, top_y + h * 2, gold, 0.4f);
     rect_outline(cx - sz, top_y + h * 2, sz * 2, 2, 1, edge);
 }
-static void draw_triforce(float cx, float top_y, float sz)
-{
-    u32 gold = col(0xF0, 0xB8, 0x20), edge = col(0x88, 0x58, 0x10);
-    float h = sz * 0.866f;
-    C2D_DrawTriangle(cx, top_y, gold, cx - sz * 0.5f, top_y + h, gold, cx + sz * 0.5f, top_y + h, gold, 0.4f);
-    C2D_DrawTriangle(cx - sz * 0.5f, top_y + h, gold, cx - sz, top_y + h * 2, gold, cx, top_y + h * 2, gold, 0.4f);
-    C2D_DrawTriangle(cx + sz * 0.5f, top_y + h, gold, cx, top_y + h * 2, gold, cx + sz, top_y + h * 2, gold, 0.4f);
-    rect_outline(cx - sz, top_y + h * 2, sz * 2, 2, 1, edge);
-}
 static void draw_bottom(const AgesState *s)
 {
     const u32 bg_cream = col(0xE8, 0xE4, 0xDA), bg_trim = col(0xD4, 0xCE, 0xC0);
@@ -390,9 +381,6 @@ int main(void)
             u64 t0 = svcGetSystemTick(); for (int i = 0; i < steps; i++) emu_run_frame(); g_us_emu = (unsigned)((svcGetSystemTick() - t0) / 268);
             u64 t1 = svcGetSystemTick(); upload_frame(emu_pixels()); g_us_up = (unsigned)((svcGetSystemTick() - t1) / 268);
             ages_poll(&st); track_room(&st); audio_pump(ff);
-            static bool was_plausible = false;
-            if (st.plausible && !was_plausible) g_settings = false;
-            was_plausible = st.plausible;
             static bool was_plausible = false;
             if (st.plausible && !was_plausible) g_settings = false;
             was_plausible = st.plausible;

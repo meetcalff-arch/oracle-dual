@@ -18,7 +18,7 @@ CC      := $(DEVKITARM)/bin/arm-none-eabi-gcc
 ARCH   := -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
 CFLAGS := -O2 -g -Wall -std=gnu11 $(ARCH) -D__3DS__ -ffunction-sections \
           -I$(DEVKITPRO)/libctru/include -I$(DEVKITPRO)/portlibs/3ds/include \
-          -I$(SB) -Isource \
+          -I$(SB) -Isource -include source/compat.h -Wno-error=implicit-function-declaration \
           -DGB_INTERNAL -D_GNU_SOURCE \
           -DGB_VERSION=\"3ds\" -DGB_COPYRIGHT_YEAR=\"2026\" \
              

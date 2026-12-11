@@ -334,7 +334,7 @@ static void audio_init(void)
 
 static void audio_pump(bool drop)
 {
-    if (!g_audio || drop) { int16_t tmp[512]; while (emu_audio_take(tmp, 256) == 256) {} return; }
+    if (!g_audio) return;
     for (int i = 0; i < NWAVE; i++) {
         ndspWaveBuf *w = &g_wave[i];
         if (w->status != NDSP_WBUF_FREE && w->status != NDSP_WBUF_DONE) continue;

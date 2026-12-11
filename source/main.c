@@ -377,7 +377,7 @@ int main(void)
         if (running) {
             handle_touch(kdown, st.plausible);
             apply_buttons(held);
-            bool ff = held & KEY_L; int steps = ff ? 3 : 1;
+            bool ff = held & KEY_L; int steps = ff ? 2 : 1;
             u64 t0 = svcGetSystemTick(); for (int i = 0; i < steps; i++) emu_run_frame(); g_us_emu = (unsigned)((svcGetSystemTick() - t0) / 268);
             u64 t1 = svcGetSystemTick(); upload_frame(emu_pixels()); g_us_up = (unsigned)((svcGetSystemTick() - t1) / 268);
             ages_poll(&st); track_room(&st); audio_pump(ff);

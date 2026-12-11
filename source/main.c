@@ -86,6 +86,7 @@ static void txt(float x, float y, float scale, u32 color, const char *fmt, ...)
     C2D_DrawText(t, C2D_WithColor, x, y, 0.5f, scale, scale, color);
 }
 
+enum { ACT_B, ACT_A, ACT_TAB_ITEMS, ACT_START, ACT_SETTINGS };
 typedef struct { int x, y, w, h; const char *label; int action; } Btn;
 static const Btn g_btns[] = {
     {198, 100, 50, 50, NULL,    ACT_B},
@@ -96,7 +97,7 @@ static const Btn g_btns[] = {
 };
 #define BTN_COUNT ((int)(sizeof g_btns / sizeof g_btns[0]))
 
-static int g_tab = TAB_ITEMS, g_sel_slot = 0;
+static int g_sel_slot = -1;
 static bool g_settings = false;
 static int g_hold[EMU_BUTTON_COUNT];
 static uint8_t g_visited[2][256];

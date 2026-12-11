@@ -343,20 +343,26 @@ static void audio_pump(bool drop)
 static void track_room(const AgesState *s) { if (s->plausible && s->group <= 1) g_visited[s->group][s->room] = 1; }
 static void load_visited(void) { FILE *f = fopen(VISIT_PATH, "rb"); if (!f) return; if (fread(g_visited, 1, sizeof g_visited, f) != sizeof g_visited) memset(g_visited, 0, sizeof g_visited); fclose(f); }
 static void save_all(void) { emu_save(); FILE *f = fopen(VISIT_PATH, "wb"); if (f) { fwrite(g_visited, 1, sizeof g_visited, f); fclose(f); } }
-static bool find_rom(char *rom, size_t rn, char *sav, size_t sn)
+static bool scan_dir_for_rom(const char *dir, char *rom, size_t rn, char *sav, size_t sn)
 {
-    DIR *d = opendir(DATA_DIR);
+    DIR *d = opendir(dir);
     if (!d) return false;
     bool ok = false; struct dirent *e;
     while ((e = readdir(d))) {
         size_t l = strlen(e->d_name);
         if (l > 4 && !strcasecmp(e->d_name + l - 4, ".gbc")) {
-            snprintf(rom, rn, DATA_DIR "/%s", e->d_name);
+            snprintf(rom, rn, "%s/%s", dir, e->d_name);
             snprintf(sav, sn, DATA_DIR "/%.*s.sav", (int)(l - 4), e->d_name);
             ok = true; break;
         }
     }
     closedir(d); return ok;
+}
+static bool find_rom(char *rom, size_t rn, char *sav, size_t sn)
+{
+    return scan_dir_for_rom(DATA_DIR, rom, rn, sav, sn) ||
+           scan_dir_for_rom("sdmc:/roms/gbc", rom, rn, sav, sn) ||
+           scan_dir_for_rom("sdmc:", rom, rn, sav, sn);
 }
 int main(void)
 {
@@ -367,7 +373,7 @@ int main(void)
     mkdir("sdmc:/3ds", 0777); mkdir(DATA_DIR, 0777);
     char rom[256] = "", sav[256] = "";
     const char *error = NULL;
-    if (!find_rom(rom, sizeof rom, sav, sizeof sav)) error = "Put your Oracle of Ages .gbc in sdmc:/3ds/oracle-dual/";
+    if (!find_rom(rom, sizeof rom, sav, sizeof sav)) error = "Place your .gbc ROM in sdmc:/3ds/oracle-dual/";
     else if (!emu_init(rom, BOOT_PATH, sav)) error = "Could not start: the ROM is not a valid .gbc file";
     bool running = error == NULL;
     if (running) { audio_init(); load_visited(); }
@@ -393,7 +399,7 @@ int main(void)
         C2D_SceneBegin(top); if (running) draw_game();
         C2D_SceneBegin(bot);
         if (running) draw_bottom(&st);
-        else { txt(8, 90, 0.5f, C2D_Color32(0x28, 0x30, 0x40, 0xFF), "%s", error); txt(8, 130, 0.5f, C2D_Color32(0x68, 0x72, 0x84, 0xFF), "Press START to exit"); }
+        else { draw_triforce(160, 24, 36); txt(16, 118, 0.44f, C2D_Color32(0x28, 0x30, 0x40, 0xFF), "%s", error); txt(16, 142, 0.40f, C2D_Color32(0x68, 0x72, 0x84, 0xFF), "(Or in sdmc:/roms/gbc/ or SD root)"); txt(16, 180, 0.42f, C2D_Color32(0x68, 0x72, 0x84, 0xFF), "Press START to exit"); }
         C3D_FrameEnd(0);
     }
     if (running) { save_all(); emu_shutdown(); }

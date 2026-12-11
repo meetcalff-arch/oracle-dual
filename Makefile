@@ -21,7 +21,7 @@ CFLAGS := -O2 -g -Wall -std=gnu11 $(ARCH) -D__3DS__ -ffunction-sections \
           -I$(SB) -Isource \
           -DGB_INTERNAL -D_GNU_SOURCE \
           -DGB_VERSION=\"3ds\" -DGB_COPYRIGHT_YEAR=\"2026\" \
-          -DGB_DISABLE_DEBUGGER -DGB_DISABLE_CHEATS -DGB_DISABLE_REWIND -DGB_DISABLE_TIMEKEEPING
+             
 LDFLAGS := -specs=3dsx.specs -g $(ARCH) -Wl,--gc-sections \
           -L$(DEVKITPRO)/libctru/lib -L$(DEVKITPRO)/portlibs/3ds/lib \
           -lcitro2d -lcitro3d -lctru -lm

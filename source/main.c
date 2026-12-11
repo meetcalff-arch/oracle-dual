@@ -26,6 +26,7 @@
 #define SCR_H 240
 
 #define AUTOSAVE_FRAMES 3600
+static unsigned g_us_emu, g_us_up;
 
 // ---------------------------------------------------------------- game texture
 static C3D_Tex g_tex;
@@ -185,7 +186,7 @@ static void draw_bottom(const AgesState *s)
         txt(10, 134, 0.45f, white, "group %02X  room %02X", s->group, s->room);
         txt(10, 150, 0.45f, white, "plausible: %d", s->plausible);
         txt(10, 166, 0.45f, dim, "View: %s", g_modes[g_mode].name);
-        txt(10, 182, 0.45f, dim, "Compare with the top screen!");
+        txt(10, 182, 0.45f, dim, "emu %u us  up %u us", g_us_emu, g_us_up);
     } else {
         // 4x4 inventory
         for (int i = 0; i < 16; i++) {
@@ -380,8 +381,8 @@ int main(void)
 
             bool ff = held & KEY_L;  // hold L to fast-forward
             int steps = ff ? 4 : 1;
-            for (int i = 0; i < steps; i++) emu_run_frame();
-            upload_frame(emu_pixels());
+            u64 t0 = svcGetSystemTick(); for (int i = 0; i < steps; i++) emu_run_frame(); g_us_emu = (unsigned)((svcGetSystemTick() - t0) / 268);
+            u64 t1 = svcGetSystemTick(); upload_frame(emu_pixels()); g_us_up = (unsigned)((svcGetSystemTick() - t1) / 268);
             ages_poll(&st);
             track_room(&st);
             audio_pump(ff);

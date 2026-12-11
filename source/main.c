@@ -329,7 +329,7 @@ static void audio_init(void)
 }
 static void audio_pump(bool drop)
 {
-    if (!g_audio) return; size_t lim = drop ? (EMU_AUDIO_RATE / 60) : WAVE_FRAMES; size_t lim = drop ? (EMU_AUDIO_RATE / 60) : WAVE_FRAMES;
+    if (!g_audio) return; size_t lim = drop ? (EMU_AUDIO_RATE / 60) : WAVE_FRAMES;
     for (int i = 0; i < NWAVE; i++) {
         ndspWaveBuf *w = &g_wave[i];
         if (w->status != NDSP_WBUF_FREE && w->status != NDSP_WBUF_DONE) continue;

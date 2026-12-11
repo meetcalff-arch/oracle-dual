@@ -16,7 +16,7 @@ jobs:
           git clone --depth 1 "${GH}/3DSGuy/Project_CTR.git" /tmp/Project_CTR
           make -C /tmp/Project_CTR/makerom -j$(nproc)
           cp /tmp/Project_CTR/makerom/bin/makerom /usr/local/bin/makerom
-          git clone --depth 1 --recursive "${GH}/Steveice10/bannertool.git" /tmp/bannertool
+          git clone --depth 1 --recursive "${GH}/carstene1ns/bannertool.git" /tmp/bannertool
           make -C /tmp/bannertool -j$(nproc)
           cp /tmp/bannertool/output/linux-x86_64/bannertool /usr/local/bin/bannertool
 

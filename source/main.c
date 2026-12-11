@@ -329,14 +329,14 @@ static void audio_init(void)
 }
 static void audio_pump(bool drop)
 {
-    if (!g_audio) return; size_t lim = drop ? (EMU_AUDIO_RATE / 60) : WAVE_FRAMES;
+    if (!g_audio) return; size_t lim = drop ? (EMU_AUDIO_RATE / 60) : WAVE_FRAMES; size_t lim = drop ? (EMU_AUDIO_RATE / 60) : WAVE_FRAMES;
     for (int i = 0; i < NWAVE; i++) {
         ndspWaveBuf *w = &g_wave[i];
         if (w->status != NDSP_WBUF_FREE && w->status != NDSP_WBUF_DONE) continue;
         int16_t *buf = (int16_t *)w->data_vaddr;
         size_t n = emu_audio_take(buf, lim);
         if (n == 0) break;
-        w->nsamples = n; DSP_FlushDataCache(buf, n * 4); ndspChnWaveBufAdd(0, w); if (drop) break;
+        w->nsamples = n; DSP_FlushDataCache(buf, n * 4); ndspChnWaveBufAdd(0, w); if (drop) break; if (drop) break;
     }
     if (drop) { int16_t tmp[512]; while (emu_audio_take(tmp, 256) == 256) {} }
 }

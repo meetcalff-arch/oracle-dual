@@ -9,17 +9,15 @@ jobs:
     runs-on: ubuntu-latest
     container: devkitpro/devkitarm:latest
     steps:
-      - name: Install build tools (git, python3, curl, unzip, build-essential)
+      - name: Install build tools and compile makerom + bannertool from source
         run: |
-          apt-get update && apt-get install -y git python3 curl unzip build-essential
-          MAKEROM_URL=$(curl -s https://github.com | python3 -c 'import sys,json; assets=json.load(sys.stdin)["assets"]; print(next(a["browser_download_url"] for a in assets if "ubuntu" in a["name"] and "makerom" in a["name"]))')
-          curl -fL "$MAKEROM_URL" -o /tmp/makerom.zip
-          unzip -o /tmp/makerom.zip -d /usr/local/bin/ && chmod +x /usr/local/bin/makerom
-          BANNER_URL=$(curl -s https://github.com | python3 -c 'import sys,json; assets=json.load(sys.stdin)["assets"]; print(next(a["browser_download_url"] for a in assets if a["name"].endswith(".zip")))')
-          curl -fL "$BANNER_URL" -o /tmp/bannertool.zip
-          unzip -o /tmp/bannertool.zip -d /tmp/bt
-          find /tmp/bt -type f -name "bannertool" -path "*linux*" -exec cp {} /usr/local/bin/bannertool \;
-          chmod +x /usr/local/bin/bannertool
+          apt-get update && apt-get install -y git python3 build-essential
+          git clone --depth 1 https://github.com /tmp/Project_CTR
+          make -C /tmp/Project_CTR/makerom -j$(nproc)
+          cp /tmp/Project_CTR/makerom/bin/makerom /usr/local/bin/makerom
+          git clone --depth 1 --recursive https://github.com /tmp/bannertool
+          make -C /tmp/bannertool -j$(nproc)
+          cp /tmp/bannertool/output/linux-x86_64/bannertool /usr/local/bin/bannertool
 
       - uses: actions/checkout@v4
 

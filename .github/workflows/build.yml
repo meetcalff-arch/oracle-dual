@@ -12,10 +12,11 @@ jobs:
       - name: Install build tools and compile makerom + bannertool from source
         run: |
           apt-get update && apt-get install -y git python3 build-essential
-          git clone --depth 1 https://github.com /tmp/Project_CTR
+          GH="https://github.com"
+          git clone --depth 1 "${GH}/3DSGuy/Project_CTR.git" /tmp/Project_CTR
           make -C /tmp/Project_CTR/makerom -j$(nproc)
           cp /tmp/Project_CTR/makerom/bin/makerom /usr/local/bin/makerom
-          git clone --depth 1 --recursive https://github.com /tmp/bannertool
+          git clone --depth 1 --recursive "${GH}/Steveice10/bannertool.git" /tmp/bannertool
           make -C /tmp/bannertool -j$(nproc)
           cp /tmp/bannertool/output/linux-x86_64/bannertool /usr/local/bin/bannertool
 

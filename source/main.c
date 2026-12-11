@@ -46,7 +46,7 @@ static void init_game_texture(void)
                                   ((y & 2) << 2) | ((x & 4) << 2) | ((y & 4) << 3);
 
     // Texture memory is stored bottom-up, so image row 0 lives at the top v (1.0).
-    g_sub_full = (Tex3DS_SubTexture){TEX_W, TEX_H, 0.0f, 1.0f, 1.0f, 0.0f};
+    g_sub_full = (Tex3DS_SubTexture){EMU_W, EMU_H, 0.0f, 1.0f, EMU_W / (float)TEX_W, 1.0f - EMU_H / (float)TEX_H};
     // 160x128: the playfield without Oracle's own status bar.
     g_sub_crop = (Tex3DS_SubTexture){EMU_W, 128, 0.0f, 1.0f, EMU_W / (float)TEX_W, 1.0f - 128 / (float)TEX_H};
     g_img_full = (C2D_Image){&g_tex, &g_sub_full};
@@ -59,7 +59,7 @@ static void upload_frame(const uint32_t *src)
 {
     uint32_t *dst = (uint32_t *)g_tex.data;
     for (int y = 0; y < EMU_H; y++) {
-        int dy = TEX_H - 1 - y;
+        int dy = y;
         uint32_t row_base = (uint32_t)(dy >> 3) * (TEX_W >> 3);
         int ty = (dy & 7) << 3;
         const uint32_t *s = src + y * EMU_W;
@@ -75,7 +75,7 @@ static void upload_frame(const uint32_t *src)
 // ----------------------------------------------------------------- view modes
 typedef struct { const char *name; float sx, sy; bool crop; } ViewMode;
 static const ViewMode g_modes[] = {
-    {"Fit",           0.9375f, 0.9375f, false},  // 267x240
+    {"Fit",           5.0f / 3, 5.0f / 3, false},  // 267x240
     {"Fit, no HUD",   1.875f,   1.875f,   true},   // 300x240, bottom screen has the HUD
     {"Stretch",       2.5f,     5.0f / 3, false},  // 400x240
     {"1.5x",          1.5f,     1.5f,     false},  // 240x216
@@ -88,7 +88,7 @@ static void draw_game(void)
     const ViewMode *m = &g_modes[g_mode];
     float w = EMU_W * m->sx;
     float h = (m->crop ? 128 : EMU_H) * m->sy;
-    C2D_DrawImageAt(m->crop ? g_img_crop : g_img_full, 80.0f, 0.0f, 0.0f, NULL, m->sx, m->sy);
+    C2D_DrawImageAt(m->crop ? g_img_crop : g_img_full, (TOP_W - w) / 2, (SCR_H - h) / 2, 0.0f, NULL, m->sx, m->sy);
 }
 
 // ----------------------------------------------------------------------- text

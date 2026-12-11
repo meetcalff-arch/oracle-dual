@@ -1,7 +1,6 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
-
 typedef struct {
     uint8_t  health, max_health;
     uint16_t rupees;
@@ -10,7 +9,6 @@ typedef struct {
     uint8_t  group, room;
     bool     plausible;
 } AgesState;
-
 void ages_poll(AgesState *s);
-void ages_swap_slot(int inv_index, bool to_a);
+void ages_swap_any(int slot1, int slot2);
 const char *ages_item_name(uint8_t id);

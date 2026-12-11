@@ -411,3 +411,241 @@ int main(void)
     C2D_TextBufDelete(g_tbuf); C2D_Fini(); C3D_Fini(); gfxExit();
     return 0;
 }
+static void draw_heart(float x, float y, int px, int fill)
+{
+    static const uint8_t bits[6] = {0x36, 0x7F, 0x7F, 0x3E, 0x1C, 0x08};
+    int cols_full = (7 * fill + 3) / 4;
+    for (int r = 0; r < 6; r++)
+        for (int c = 0; c < 7; c++)
+            if (bits[r] & (0x40 >> c))
+                rect(x + c * px, y + r * px, px, px, c < cols_full ? col(0xE8, 0x28, 0x38) : col(0xC8, 0xC0, 0xB8));
+}
+static void draw_rupee_icon(float x, float y)
+{
+    u32 red = col(0xD8, 0x28, 0x38), hi = col(0xFF, 0x88, 0x98), rim = col(0x68, 0x18, 0x20);
+    rect(x + 4, y, 4, 2, rim); rect(x + 2, y + 2, 8, 3, red);
+    rect(x, y + 5, 12, 6, red); rect(x + 2, y + 11, 8, 3, red);
+    rect(x + 4, y + 14, 4, 2, rim); rect(x + 3, y + 4, 2, 6, hi);
+}
+static void draw_bottom(const AgesState *s)
+{
+    const u32 bg_cream = col(0xE8, 0xE4, 0xDA), bg_trim = col(0xD4, 0xCE, 0xC0);
+    const u32 card_white = col(0xF8, 0xF9, 0xFC), stone_edge = col(0xB4, 0xBC, 0xC8);
+    const u32 stone_inner = col(0xDC, 0xE2, 0xEC), tile_bg = col(0xE2, 0xE8, 0xF2);
+    const u32 tile_edge = col(0xC0, 0xCA, 0xDA), gold_trim = col(0xD8, 0xA0, 0x28);
+    const u32 ink_dark = col(0x28, 0x30, 0x40), ink_muted = col(0x68, 0x72, 0x84);
+    const u32 white = col(0xFF, 0xFF, 0xFF), tab_bg = col(0xF4, 0xF0, 0xE6);
+    rect(0, 0, 320, SCR_H, bg_cream);
+    rect(0, 204, 320, 36, bg_trim);
+    const float px = 8, py = 6, pw = 182, ph = 194;
+    rect(px, py, pw, ph, card_white);
+    rect_outline(px, py, pw, ph, 2, stone_edge);
+    rect_outline(px + 3, py + 3, pw - 6, ph - 6, 1, stone_inner);
+    if (g_settings) {
+        txt(px + 22, py + 12, 0.48f, ink_dark, "SETTINGS / DEBUG");
+        rect(px + 14, py + 28, pw - 28, 1, stone_edge);
+        txt(px + 14, py + 36, 0.42f, ink_muted, "Top Screen Mode (Tap / R):");
+        rect(px + 14, py + 50, pw - 28, 22, tile_bg);
+        rect_outline(px + 14, py + 50, pw - 28, 22, 1, gold_trim);
+        txt(px + 22, py + 54, 0.46f, ink_dark, "%s", g_modes[g_mode].name);
+        txt(px + 14, py + 82, 0.40f, ink_dark, "HP: %u/%u   Rupees: %u", s->health, s->max_health, s->rupees);
+        txt(px + 14, py + 98, 0.40f, ink_dark, "Slot B: $%02X  Slot A: $%02X", s->slot_b, s->slot_a);
+        txt(px + 14, py + 114, 0.40f, ink_dark, "Group: %02X   Room: %02X", s->group, s->room);
+        txt(px + 14, py + 170, 0.38f, ink_muted, "Tap SET again to close");
+    } else if (g_tab == TAB_ITEMS) {
+        rect(px + 56, py + 8, 70, 15, tile_bg);
+        rect_outline(px + 56, py + 8, 70, 15, 1, stone_edge);
+        txt(px + 72, py + 9, 0.40f, ink_dark, "ITEMS");
+        for (int i = 0; i < 16; i++) {
+            float cx = px + 11 + (i % 4) * 41, cy = py + 28 + (i / 4) * 40, cw = 37, ch = 36;
+            rect(cx, cy, cw, ch, tile_bg);
+            rect_outline(cx, cy, cw, ch, 1, tile_edge);
+            uint8_t id = s->plausible ? s->storage[i] : 0;
+            if (id != 0) draw_item_icon(id, cx + 6, cy + 6);
+            if (i == g_sel_slot) rect_outline(cx - 1, cy - 1, cw + 2, ch + 2, 2, gold_trim);
+        }
+    } else if (g_tab == TAB_QUEST) {
+        rect(px + 56, py + 8, 70, 15, tile_bg);
+        rect_outline(px + 56, py + 8, 70, 15, 1, stone_edge);
+        txt(px + 70, py + 9, 0.40f, ink_dark, "QUEST");
+        if (s->plausible) {
+            const char *era = (s->group == 0) ? "Present" : (s->group == 1) ? "Past" : "Dungeon / Indoors";
+            rect(px + 12, py + 34, pw - 24, 38, tile_bg); rect_outline(px + 12, py + 34, pw - 24, 38, 1, tile_edge);
+            txt(px + 18, py + 38, 0.38f, ink_muted, "LIFE ENERGY");
+            txt(px + 18, py + 52, 0.46f, col(0xC8, 0x24, 0x34), "%d / %d Hearts", s->health / 4, s->max_health / 4);
+            rect(px + 12, py + 80, pw - 24, 38, tile_bg); rect_outline(px + 12, py + 80, pw - 24, 38, 1, tile_edge);
+            txt(px + 18, py + 84, 0.38f, ink_muted, "RUPEE WALLET");
+            txt(px + 18, py + 98, 0.46f, col(0x24, 0x80, 0x38), "%u Rupees", s->rupees);
+            rect(px + 12, py + 126, pw - 24, 52, tile_bg); rect_outline(px + 12, py + 126, pw - 24, 52, 1, tile_edge);
+            txt(px + 18, py + 130, 0.38f, ink_muted, "LOCATION");
+            txt(px + 18, py + 144, 0.42f, ink_dark, "Era: %s", era);
+            txt(px + 18, py + 158, 0.42f, ink_dark, "Room ID: $%02X", s->room);
+        } else txt(px + 22, py + 60, 0.44f, ink_muted, "Waiting for save file...");
+    }
+    const float rx = 198;
+    if (s->plausible) {
+        int hearts = s->max_health / 4;
+        for (int i = 0; i < hearts && i < 15; i++) {
+            int fill = (int)s->health - i * 4;
+            fill = fill < 0 ? 0 : (fill > 4 ? 4 : fill);
+            draw_heart(rx + (i % 5) * 23, 10 + (i / 5) * 19, 3, fill);
+        }
+    } else txt(rx + 6, 16, 0.40f, ink_muted, "No save loaded");
+    const float bx = 223, by = 125, ax = 283, ay = 111, rad = 25;
+    C2D_DrawCircleSolid(bx, by, 0.4f, rad + 3, (g_sel_slot == 16) ? gold_trim : col(0x98, 0xA0, 0xB0));
+    C2D_DrawCircleSolid(bx, by, 0.4f, rad, white);
+    if (s->plausible && s->slot_b) draw_item_icon(s->slot_b, bx - 12, by - 12);
+    C2D_DrawCircleSolid(bx - 16, by - 16, 0.4f, 8, col(0x38, 0x80, 0xE8));
+    txt(bx - 19, by - 22, 0.40f, white, "B");
+    C2D_DrawCircleSolid(ax, ay, 0.4f, rad + 3, (g_sel_slot == 17) ? gold_trim : col(0x98, 0xA0, 0xB0));
+    C2D_DrawCircleSolid(ax, ay, 0.4f, rad, white);
+    if (s->plausible && s->slot_a) draw_item_icon(s->slot_a, ax - 12, ay - 12);
+    C2D_DrawCircleSolid(ax - 16, ay - 16, 0.4f, 8, col(0x38, 0xA8, 0x48));
+    txt(ax - 19, ay - 22, 0.40f, white, "A");
+    txt(rx + 6, 155, 0.34f, ink_muted, (g_sel_slot >= 0) ? "Tap target to swap" : "Tap item to select");
+    draw_rupee_icon(rx + 28, 173);
+    if (s->plausible) txt(rx + 46, 172, 0.68f, ink_dark, "%03u", s->rupees);
+    else txt(rx + 46, 172, 0.68f, ink_muted, "---");
+    for (int i = 2; i < BTN_COUNT; i++) {
+        const Btn *b = &g_btns[i];
+        bool active = (b->action == ACT_TAB_QUEST && g_tab == TAB_QUEST && !g_settings) ||
+                      (b->action == ACT_TAB_ITEMS && g_tab == TAB_ITEMS && !g_settings) ||
+                      (b->action == ACT_SETTINGS  && g_settings);
+        rect(b->x, b->y, b->w, b->h, active ? white : tab_bg);
+        rect_outline(b->x, b->y, b->w, b->h, active ? 2 : 1, active ? gold_trim : stone_edge);
+        txt(b->x + 10, b->y + 6, 0.42f, active ? col(0x28, 0x68, 0xB8) : ink_dark, "%s", b->label);
+    }
+}
+static void select_or_swap(int target, bool plausible)
+{
+    if (!plausible) return;
+    if (g_sel_slot < 0) { g_sel_slot = target; }
+    else if (g_sel_slot == target) { g_sel_slot = -1; }
+    else { ages_swap_any(g_sel_slot, target); g_sel_slot = -1; }
+}
+static void handle_touch(u32 kdown, bool plausible)
+{
+    if (!(kdown & KEY_TOUCH)) return;
+    touchPosition tp; hidTouchRead(&tp);
+    for (int i = 0; i < BTN_COUNT; i++) {
+        const Btn *b = &g_btns[i];
+        if (tp.px < b->x || tp.px >= b->x + b->w || tp.py < b->y || tp.py >= b->y + b->h) continue;
+        switch (b->action) {
+        case ACT_B:         select_or_swap(16, plausible); break;
+        case ACT_A:         select_or_swap(17, plausible); break;
+        case ACT_TAB_QUEST: g_tab = TAB_QUEST; g_settings = false; g_sel_slot = -1; break;
+        case ACT_TAB_ITEMS: g_tab = TAB_ITEMS; g_settings = false; break;
+        case ACT_START:     g_hold[EMU_START] = 5; break;
+        case ACT_SETTINGS:  g_settings = !g_settings; g_sel_slot = -1; break;
+        }
+        return;
+    }
+    if (tp.px >= 8 && tp.px < 190 && tp.py >= 6 && tp.py < 200) {
+        if (g_settings) g_mode = (g_mode + 1) % MODE_COUNT;
+        else if (g_tab == TAB_ITEMS) {
+            int col_i = (tp.px - 19) / 41, row_i = (tp.py - 34) / 40;
+            if (col_i >= 0 && col_i < 4 && row_i >= 0 && row_i < 4) select_or_swap(row_i * 4 + col_i, plausible);
+        }
+    }
+}
+static void apply_buttons(u32 held)
+{
+    circlePosition cp; hidCircleRead(&cp);
+    bool st[EMU_BUTTON_COUNT] = {0};
+    st[EMU_RIGHT] = (held & KEY_DRIGHT) || cp.dx > 45; st[EMU_LEFT] = (held & KEY_DLEFT) || cp.dx < -45;
+    st[EMU_UP] = (held & KEY_DUP) || cp.dy > 45; st[EMU_DOWN] = (held & KEY_DDOWN) || cp.dy < -45;
+    st[EMU_A] = held & KEY_A; st[EMU_B] = held & KEY_B;
+    st[EMU_START] = held & KEY_START; st[EMU_SELECT] = held & KEY_SELECT;
+    for (int i = 0; i < EMU_BUTTON_COUNT; i++) {
+        if (g_hold[i] > 0) { st[i] = true; g_hold[i]--; }
+        emu_set_button(i, st[i]);
+    }
+}
+#define NWAVE 4
+#define WAVE_FRAMES 1024
+static ndspWaveBuf g_wave[NWAVE];
+static int16_t *g_abuf;
+static bool g_audio;
+static void audio_init(void)
+{
+    if (R_FAILED(ndspInit())) return;
+    ndspSetOutputMode(NDSP_OUTPUT_STEREO); ndspChnSetInterp(0, NDSP_INTERP_LINEAR);
+    ndspChnSetRate(0, EMU_AUDIO_RATE); ndspChnSetFormat(0, NDSP_FORMAT_STEREO_PCM16);
+    g_abuf = linearAlloc(NWAVE * WAVE_FRAMES * 4);
+    if (!g_abuf) return;
+    memset(g_wave, 0, sizeof g_wave);
+    for (int i = 0; i < NWAVE; i++) g_wave[i].data_vaddr = g_abuf + i * WAVE_FRAMES * 2;
+    g_audio = true;
+}
+static void audio_pump(bool drop)
+{
+    if (!g_audio) return;
+    for (int i = 0; i < NWAVE; i++) {
+        ndspWaveBuf *w = &g_wave[i];
+        if (w->status != NDSP_WBUF_FREE && w->status != NDSP_WBUF_DONE) continue;
+        int16_t *buf = (int16_t *)w->data_vaddr;
+        size_t n = emu_audio_take(buf, WAVE_FRAMES);
+        if (n == 0) break;
+        w->nsamples = n; DSP_FlushDataCache(buf, n * 4); ndspChnWaveBufAdd(0, w);
+    }
+    if (drop) { int16_t tmp[512]; while (emu_audio_take(tmp, 256) == 256) {} }
+}
+static void track_room(const AgesState *s) { if (s->plausible && s->group <= 1) g_visited[s->group][s->room] = 1; }
+static void load_visited(void) { FILE *f = fopen(VISIT_PATH, "rb"); if (!f) return; if (fread(g_visited, 1, sizeof g_visited, f) != sizeof g_visited) memset(g_visited, 0, sizeof g_visited); fclose(f); }
+static void save_all(void) { emu_save(); FILE *f = fopen(VISIT_PATH, "wb"); if (f) { fwrite(g_visited, 1, sizeof g_visited, f); fclose(f); } }
+static bool find_rom(char *rom, size_t rn, char *sav, size_t sn)
+{
+    DIR *d = opendir(DATA_DIR);
+    if (!d) return false;
+    bool ok = false; struct dirent *e;
+    while ((e = readdir(d))) {
+        size_t l = strlen(e->d_name);
+        if (l > 4 && !strcasecmp(e->d_name + l - 4, ".gbc")) {
+            snprintf(rom, rn, DATA_DIR "/%s", e->d_name);
+            snprintf(sav, sn, DATA_DIR "/%.*s.sav", (int)(l - 4), e->d_name);
+            ok = true; break;
+        }
+    }
+    closedir(d); return ok;
+}
+int main(void)
+{
+    gfxInitDefault(); C3D_Init(C3D_DEFAULT_CMDBUF_SIZE); C2D_Init(C2D_DEFAULT_MAX_OBJECTS); C2D_Prepare(); osSetSpeedupEnable(true);
+    C3D_RenderTarget *top = C2D_CreateScreenTarget(GFX_TOP, GFX_LEFT);
+    C3D_RenderTarget *bot = C2D_CreateScreenTarget(GFX_BOTTOM, GFX_LEFT);
+    g_tbuf = C2D_TextBufNew(4096); init_game_texture();
+    mkdir("sdmc:/3ds", 0777); mkdir(DATA_DIR, 0777);
+    char rom[256] = "", sav[256] = "";
+    const char *error = NULL;
+    if (!find_rom(rom, sizeof rom, sav, sizeof sav)) error = "Put your Oracle of Ages .gbc in sdmc:/3ds/oracle-dual/";
+    else if (!emu_init(rom, BOOT_PATH, sav)) error = "Could not start: the ROM is not a valid .gbc file";
+    bool running = error == NULL;
+    if (running) { audio_init(); load_visited(); }
+    AgesState st = {0}; unsigned frame_count = 0;
+    while (aptMainLoop()) {
+        hidScanInput(); u32 kdown = hidKeysDown(), held = hidKeysHeld();
+        if (running) {
+            handle_touch(kdown, st.plausible);
+            if (kdown & KEY_R) g_mode = (g_mode + 1) % MODE_COUNT;
+            apply_buttons(held);
+            bool ff = held & KEY_L; int steps = ff ? 4 : 1;
+            u64 t0 = svcGetSystemTick(); for (int i = 0; i < steps; i++) emu_run_frame(); g_us_emu = (unsigned)((svcGetSystemTick() - t0) / 268);
+            u64 t1 = svcGetSystemTick(); upload_frame(emu_pixels()); g_us_up = (unsigned)((svcGetSystemTick() - t1) / 268);
+            ages_poll(&st); track_room(&st); audio_pump(ff);
+            if (++frame_count % AUTOSAVE_FRAMES == 0) save_all();
+        } else if (kdown & KEY_START) break;
+        g_ntext = 0; C2D_TextBufClear(g_tbuf);
+        C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
+        C2D_TargetClear(top, C2D_Color32(0, 0, 0, 0xFF));
+        C2D_TargetClear(bot, C2D_Color32(0xE8, 0xE4, 0xDA, 0xFF));
+        C2D_SceneBegin(top); if (running) draw_game();
+        C2D_SceneBegin(bot);
+        if (running) draw_bottom(&st);
+        else { txt(8, 90, 0.5f, C2D_Color32(0x28, 0x30, 0x40, 0xFF), "%s", error); txt(8, 130, 0.5f, C2D_Color32(0x68, 0x72, 0x84, 0xFF), "Press START to exit"); }
+        C3D_FrameEnd(0);
+    }
+    if (running) { save_all(); emu_shutdown(); }
+    if (g_audio) { ndspExit(); linearFree(g_abuf); }
+    C2D_TextBufDelete(g_tbuf); C2D_Fini(); C3D_Fini(); gfxExit();
+    return 0;
+}

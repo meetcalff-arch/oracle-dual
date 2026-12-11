@@ -1,9 +1,7 @@
 #include "ages.h"
 #include "ages_ram.h"
 #include "emu.h"
-
 static unsigned bcd(uint8_t v) { return (v >> 4) * 10u + (v & 0x0F); }
-
 void ages_poll(AgesState *s)
 {
     s->health     = emu_read(RAM_LINK_HEALTH);
@@ -17,19 +15,23 @@ void ages_poll(AgesState *s)
     s->group      = emu_read(RAM_ACTIVE_GROUP);
     s->plausible  = s->max_health >= 4 && s->max_health <= 56 && s->health <= s->max_health;
 }
-
-void ages_swap_slot(int inv_index, bool to_a)
+static uint16_t slot_addr(int slot)
 {
-    if (inv_index < 0 || inv_index >= RAM_INVENTORY_SLOTS) return;
-    uint16_t btn_addr = to_a ? RAM_INVENTORY_A : RAM_INVENTORY_B;
-    uint16_t inv_addr = (uint16_t)(RAM_INVENTORY_STORE + inv_index);
-    uint8_t cur_btn = emu_read(btn_addr);
-    uint8_t cur_inv = emu_read(inv_addr);
-    if (cur_inv == 0 && cur_btn == 0) return;
-    emu_write(btn_addr, cur_inv);
-    emu_write(inv_addr, cur_btn);
+    if (slot >= 0 && slot < RAM_INVENTORY_SLOTS) return (uint16_t)(RAM_INVENTORY_STORE + slot);
+    if (slot == 16) return RAM_INVENTORY_B;
+    if (slot == 17) return RAM_INVENTORY_A;
+    return 0;
 }
-
+void ages_swap_any(int slot1, int slot2)
+{
+    if (slot1 == slot2) return;
+    uint16_t a1 = slot_addr(slot1), a2 = slot_addr(slot2);
+    if (!a1 || !a2) return;
+    uint8_t v1 = emu_read(a1), v2 = emu_read(a2);
+    if (v1 == 0 && v2 == 0) return;
+    emu_write(a1, v2);
+    emu_write(a2, v1);
+}
 const char *ages_item_name(uint8_t id)
 {
     switch (id) {

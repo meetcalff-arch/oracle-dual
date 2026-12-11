@@ -1,12 +1,12 @@
 BasicInfo:
-  Title                   : Oracle of Ages Dual
-  CompanyCode             : 00
-  ProductCode             : CTR-P-OA3D
+  Title                   : "Oracle of Ages Dual"
+  CompanyCode             : "00"
+  ProductCode             : "CTR-H-ORCL"
   ContentType             : Application
   Logo                    : Homebrew
 
 TitleInfo:
-  UniqueId                : 0x0F4A1E
+  UniqueId                : 0xF8A12
   Category                : Application
 
 Option:
@@ -22,11 +22,17 @@ AccessControlInfo:
   ReleaseKernelMajor      : "02"
   ReleaseKernelMinor      : "33"
   UseExtSaveData          : false
-  ExtSaveDataId           : 0x0F4A1E
   FileSystemAccess:
    - DirectSdmc
   IoAccessControl:
-   - FsMountSdmc
+   - FsMountNand
+   - FsMountNandRoWrite
+   - FsMountTwln
+   - FsMountWnand
+   - FsMountCardSpi
+   - UseSdif3
+   - CreateSeed
+   - UseCardSpi
   MemoryType              : Application
   SystemMode              : 64MB
   IdealProcessor          : 0
@@ -35,90 +41,110 @@ AccessControlInfo:
   MaxCpu                  : 0x9E
   DisableDebug            : false
   EnableForceDebug        : false
-  CanWriteSharedPage      : false
+  CanWriteSharedPage      : true
   CanUsePrivilegedPriority: false
   CanUseNonAlphabetAndNumber: true
   PermitMainFunctionArgument: true
   CanShareDeviceMemory    : true
   RunnableOnSleep         : false
-  SpecialMemoryArrange    : false
-  ResourceLimitCategory   : 0
+  SpecialMemoryArrange    : true
+  ResourceLimitCategory   : APPLICATION
   SystemCallAccess:
-    ControlMemory: 1
-    QueryMemory: 2
-    ExitProcess: 3
-    GetProcessAffinityMask: 4
-    SetProcessAffinityMask: 5
-    GetProcessIdealProcessor: 6
-    SetProcessIdealProcessor: 7
-    CreateThread: 8
-    ExitThread: 9
-    SleepThread: 10
-    GetThreadPriority: 11
-    SetThreadPriority: 12
-    GetThreadAffinityMask: 13
-    SetThreadAffinityMask: 14
-    GetThreadIdealProcessor: 15
-    SetThreadIdealProcessor: 16
-    GetCurrentProcessorNumber: 17
-    Run: 18
-    CreateMutex: 19
-    ReleaseMutex: 20
-    CreateSemaphore: 21
-    ReleaseSemaphore: 22
-    CreateEvent: 23
-    SignalEvent: 24
-    ClearEvent: 25
-    CheckSynchronizationPriorities: 26
-    WaitSynchronization1: 27
-    WaitSynchronizationN: 28
-    SignalAndWait: 29
-    DuplicateHandle: 30
-    CloseHandle: 31
-    CreateAddressArbiter: 32
-    ArbitrateAddress: 33
-    CloseAddressArbiter: 34
-    OutputDebugString: 35
-    GetResourceLimits: 36
-    GetResourceLimitLimitValues: 37
-    GetResourceLimitCurrentValues: 38
-    GetThreadContext: 39
-    SetThreadContext: 40
-    CreateMemoryBlock: 41
-    MapMemoryBlock: 42
-    UnmapMemoryBlock: 43
-    CreateIoRegion: 44
-    MapIoRegion: 45
-    UnmapIoRegion: 46
-    HackRun: 47
+    ArbitrateAddress: 34
+    Backdoor: 123
     Break: 60
-    BreakWithDebugger: 61
-    Backtrace: 62
-    CallSecureMonitor: 63
-    GetSystemTick: 42
-    GetHandleInfo: 41
-    GetSystemInfo: 40
-    GetProcessInfo: 43
-    GetThreadInfo: 44
+    CancelTimer: 28
+    ClearEvent: 25
+    ClearTimer: 29
+    CloseHandle: 35
     ConnectToPort: 45
+    ControlMemory: 1
+    ControlProcessMemory: 112
+    CreateAddressArbiter: 33
+    CreateEvent: 23
+    CreateMemoryBlock: 30
+    CreateMutex: 19
+    CreateSemaphore: 21
+    CreateThread: 8
+    CreateTimer: 26
+    DuplicateHandle: 39
+    ExitProcess: 3
+    ExitThread: 9
+    FlushDataCache: 84
+    FlushEntireDataCache: 83
+    GetCurrentProcessorNumber: 17
+    GetHandleInfo: 41
+    GetProcessId: 53
+    GetProcessIdOfThread: 54
+    GetProcessIdealProcessor: 6
+    GetProcessInfo: 43
+    GetResourceLimit: 56
+    GetResourceLimitCurrentValues: 58
+    GetResourceLimitLimitValues: 57
+    GetSystemInfo: 42
+    GetSystemTick: 40
+    GetThreadContext: 59
+    GetThreadId: 55
+    GetThreadIdealProcessor: 15
+    GetThreadInfo: 44
+    GetThreadPriority: 11
+    InvalidateDataCache: 82
+    MapMemoryBlock: 31
+    OpenProcess: 51
+    OpenThread: 52
+    OutputDebugString: 61
+    QueryMemory: 2
+    ReleaseMutex: 20
+    ReleaseSemaphore: 22
     SendSyncRequest1: 46
     SendSyncRequest2: 47
     SendSyncRequest3: 48
     SendSyncRequest4: 49
     SendSyncRequest: 50
-    OpenProcess: 51
-    OpenThread: 52
-    GetProcessId: 53
-    GetProcessIdOfThread: 54
-    GetThreadId: 55
-    GetResourceLimit: 56
-    GetSystemInfo2: 57
+    SetGpuProt: 89
+    SetThreadPriority: 12
+    SetTimer: 27
+    SetWifiEnabled: 90
+    SignalEvent: 24
+    SleepThread: 10
+    StoreDataCache: 86
+    StoreEntireDataCache: 85
+    UnmapMemoryBlock: 32
+    WaitSynchronization1: 36
+    WaitSynchronizationN: 37
   InterruptNumbers:
   ServiceAccessControl:
    - APT:U
+   - ac:u
+   - am:net
+   - boss:U
+   - cam:u
+   - cecd:u
    - cfg:u
+   - dlp:FKCL
+   - dlp:SRVR
+   - dsp::DSP
+   - frd:u
    - fs:USER
    - gsp::Gpu
    - hid:USER
-   - dsp::DSP
+   - http:C
+   - ir:USER
+   - mic:u
+   - ndm:u
+   - news:u
+   - nfc:u
+   - nim:aoc
+   - nwm::UDS
    - ptm:u
+   - pxi:dev
+   - soc:U
+   - ssl:C
+   - y2r:u
+  HandleTableSize         : 0x200
+
+SystemControlInfo:
+  SaveDataSize            : 0KB
+  RemasterVersion         : 0
+  StackSize               : 0x40000
+  JumpId                  : 0x000400000F8A1200L

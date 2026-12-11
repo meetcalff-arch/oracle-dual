@@ -76,7 +76,7 @@ static void draw_game(void)
     C2D_DrawImageAt(m->crop ? g_img_crop : g_img_full, (TOP_W - w) / 2, (SCR_H - h) / 2, 0.0f, NULL, m->sx, m->sy);
 }
 
-#define MAX_TEXTS 128
+#define MAX_TEXTS 140
 static C2D_TextBuf g_tbuf;
 static C2D_Text g_texts[MAX_TEXTS];
 static int g_ntext;
@@ -102,18 +102,18 @@ static void item_label(uint8_t id, char *out, size_t n)
     if (name) snprintf(out, n, "%s", name);
     else snprintf(out, n, "$%02X", id);
 }
-enum { TAB_ITEMS = 0, TAB_MAP = 1, TAB_QUEST = 2 };
-enum { ACT_B, ACT_A, ACT_TAB_ITEMS, ACT_TAB_MAP, ACT_TAB_QUEST, ACT_START, ACT_SETTINGS };
+
+enum { TAB_QUEST = 0, TAB_ITEMS = 1 };
+enum { ACT_B, ACT_A, ACT_TAB_QUEST, ACT_TAB_ITEMS, ACT_START, ACT_SETTINGS };
 
 typedef struct { int x, y, w, h; const char *label; int action; } Btn;
 static const Btn g_btns[] = {
-    {194, 104, 48, 48, NULL,    ACT_B},
-    {258,  90, 48, 48, NULL,    ACT_A},
-    {  6, 210, 56, 24, "ITEMS", ACT_TAB_ITEMS},
-    { 66, 210, 56, 24, "MAP",   ACT_TAB_MAP},
-    {126, 210, 56, 24, "QUEST", ACT_TAB_QUEST},
-    {196, 210, 56, 24, "MENU",  ACT_START},
-    {258, 210, 56, 24, "SET",   ACT_SETTINGS},
+    {200, 102, 48, 48, NULL,    ACT_B},
+    {260,  88, 48, 48, NULL,    ACT_A},
+    {  8, 210, 74, 24, "QUEST", ACT_TAB_QUEST},
+    { 86, 210, 74, 24, "ITEMS", ACT_TAB_ITEMS},
+    {200, 210, 54, 24, "MENU",  ACT_START},
+    {258, 210, 54, 24, "SET",   ACT_SETTINGS},
 };
 #define BTN_COUNT ((int)(sizeof g_btns / sizeof g_btns[0]))
 
@@ -137,164 +137,150 @@ static void draw_heart(float x, float y, int px, int fill)
     for (int r = 0; r < 6; r++)
         for (int c = 0; c < 7; c++)
             if (bits[r] & (0x40 >> c))
-                rect(x + c * px, y + r * px, px, px, c < cols_full ? col(0xE8, 0x30, 0x40) : col(0x48, 0x38, 0x44));
+                rect(x + c * px, y + r * px, px, px, c < cols_full ? col(0xE8, 0x28, 0x38) : col(0xC8, 0xC0, 0xB8));
 }
 
 static void draw_rupee_icon(float x, float y)
 {
-    u32 green = col(0x38, 0xD0, 0x58), light = col(0x88, 0xF8, 0x98);
-    rect(x + 4, y, 4, 2, light); rect(x + 2, y + 2, 8, 3, green);
-    rect(x, y + 5, 12, 6, green); rect(x + 2, y + 11, 8, 3, green);
-    rect(x + 4, y + 14, 4, 2, green); rect(x + 3, y + 4, 2, 6, light);
+    u32 red = col(0xD8, 0x28, 0x38), hi = col(0xFF, 0x88, 0x98), rim = col(0x68, 0x18, 0x20);
+    rect(x + 4, y, 4, 2, rim); rect(x + 2, y + 2, 8, 3, red);
+    rect(x, y + 5, 12, 6, red); rect(x + 2, y + 11, 8, 3, red);
+    rect(x + 4, y + 14, 4, 2, rim); rect(x + 3, y + 4, 2, 6, hi);
 }
 
 static void draw_bottom(const AgesState *s)
 {
-    const u32 bg_dark = col(0x1E, 0x24, 0x36), panel_blue = col(0xB8, 0xD8, 0xF8);
-    const u32 panel_bord = col(0x58, 0x88, 0xC0), slot_bg = col(0x98, 0xBE, 0xE8);
-    const u32 slot_border = col(0x70, 0x9C, 0xD0), orange_sel = col(0xFF, 0x8C, 0x1A);
-    const u32 dark_ink = col(0x18, 0x28, 0x40), white = col(0xF4, 0xF6, 0xFA);
-    const u32 dim = col(0xA0, 0xB0, 0xC8), tab_idle = col(0x30, 0x3C, 0x54), tab_active = col(0x4A, 0x78, 0xB8);
+    const u32 bg_cream = col(0xE8, 0xE4, 0xDA), bg_trim = col(0xD4, 0xCE, 0xC0);
+    const u32 card_white = col(0xF8, 0xF9, 0xFC), stone_edge = col(0xB4, 0xBC, 0xC8);
+    const u32 stone_inner = col(0xDC, 0xE2, 0xEC), tile_bg = col(0xE2, 0xE8, 0xF2);
+    const u32 tile_edge = col(0xC0, 0xCA, 0xDA), gold_trim = col(0xD8, 0xA0, 0x28);
+    const u32 ink_dark = col(0x28, 0x30, 0x40), ink_muted = col(0x68, 0x72, 0x84);
+    const u32 white = col(0xFF, 0xFF, 0xFF), tab_bg = col(0xF4, 0xF0, 0xE6);
 
-    rect(0, 0, 320, SCR_H, bg_dark);
-    const float px = 6, py = 6, pw = 176, ph = 198;
-    rect(px, py, pw, ph, panel_blue);
-    rect_outline(px, py, pw, ph, 2, panel_bord);
+    rect(0, 0, 320, SCR_H, bg_cream);
+    rect(0, 205, 320, 35, bg_trim);
+
+    const float px = 8, py = 6, pw = 182, ph = 195;
+    rect(px, py, pw, ph, card_white);
+    rect_outline(px, py, pw, ph, 2, stone_edge);
+    rect_outline(px + 3, py + 3, pw - 6, ph - 6, 1, stone_inner);
+    rect(px + 2, py + 2, 10, 10, stone_inner);
+    rect(px + pw - 12, py + 2, 10, 10, stone_inner);
+    rect(px + 2, py + ph - 12, 10, 10, stone_inner);
+    rect(px + pw - 12, py + ph - 12, 10, 10, stone_inner);
 
     if (g_settings) {
-        rect(px + 4, py + 4, pw - 8, ph - 8, col(0x14, 0x18, 0x24));
-        txt(px + 10, py + 10, 0.50f, orange_sel, "SETTINGS & DEBUG");
-        txt(px + 10, py + 30, 0.45f, white, "View Mode (Tap / R):");
-        txt(px + 14, py + 44, 0.48f, col(0x70, 0xD0, 0xFF), "[ %s ]", g_modes[g_mode].name);
-        txt(px + 10, py + 68, 0.42f, white, "HP: %u/%u  Rupees: %u", s->health, s->max_health, s->rupees);
-        txt(px + 10, py + 84, 0.42f, white, "Slot B: $%02X  Slot A: $%02X", s->slot_b, s->slot_a);
-        txt(px + 10, py + 100, 0.42f, white, "Group: %02X   Room: %02X", s->group, s->room);
-        txt(px + 10, py + 116, 0.42f, dim,   "Save Valid: %s", s->plausible ? "Yes" : "No");
-        txt(px + 10, py + 136, 0.40f, dim,   "Emu: %u us | GPU: %u us", g_us_emu, g_us_up);
-        txt(px + 10, py + 172, 0.40f, dim,   "Tap SET again to close");
+        txt(px + 22, py + 12, 0.48f, ink_dark, "SETTINGS / DEBUG");
+        rect(px + 14, py + 28, pw - 28, 1, stone_edge);
+        txt(px + 14, py + 36, 0.42f, ink_muted, "Top Screen Mode (Tap / R):");
+        rect(px + 14, py + 50, pw - 28, 22, tile_bg);
+        rect_outline(px + 14, py + 50, pw - 28, 22, 1, gold_trim);
+        txt(px + 22, py + 54, 0.46f, ink_dark, "%s", g_modes[g_mode].name);
+        txt(px + 14, py + 82, 0.40f, ink_dark, "HP: %u/%u   Rupees: %u", s->health, s->max_health, s->rupees);
+        txt(px + 14, py + 98, 0.40f, ink_dark, "Slot B: $%02X  Slot A: $%02X", s->slot_b, s->slot_a);
+        txt(px + 14, py + 114, 0.40f, ink_dark, "Group: %02X   Room: %02X", s->group, s->room);
+        txt(px + 14, py + 132, 0.38f, ink_muted, "Emu: %u us | GPU: %u us", g_us_emu, g_us_up);
+        txt(px + 14, py + 170, 0.38f, ink_muted, "Tap SET again to close");
     } else if (g_tab == TAB_ITEMS) {
+        rect(px + 56, py + 9, 70, 15, tile_bg);
+        rect_outline(px + 56, py + 9, 70, 15, 1, stone_edge);
+        txt(px + 72, py + 10, 0.40f, ink_dark, "ITEMS");
         for (int i = 0; i < 16; i++) {
-            float cx = px + 8 + (i % 4) * 41, cy = py + 10 + (i / 4) * 46, cw = 37, ch = 41;
-            rect(cx, cy, cw, ch, slot_bg);
-            rect_outline(cx, cy, cw, ch, 1, slot_border);
+            float cx = px + 11 + (i % 4) * 41, cy = py + 29 + (i / 4) * 40, cw = 37, ch = 36;
+            rect(cx, cy, cw, ch, tile_bg);
+            rect_outline(cx, cy, cw, ch, 1, tile_edge);
             uint8_t id = s->plausible ? s->storage[i] : 0;
             if (id != 0) {
-                char lab[16];
-                item_label(id, lab, sizeof lab);
-                txt(cx + 3, cy + 16, 0.38f, dark_ink, "%s", lab);
-                if (id == s->slot_b) { rect(cx + 2, cy + 2, 12, 11, col(0x28, 0x70, 0xD8)); txt(cx + 4, cy + 1, 0.36f, white, "B"); }
+                char lab[16]; item_label(id, lab, sizeof lab);
+                txt(cx + 3, cy + 14, 0.36f, ink_dark, "%s", lab);
+                if (id == s->slot_b) { rect(cx + 1, cy + 1, 11, 10, col(0x38, 0x80, 0xE0)); txt(cx + 3, cy, 0.34f, white, "B"); }
                 if (id == s->slot_a) {
-                    float bx = (id == s->slot_b) ? cx + 16 : cx + 2;
-                    rect(bx, cy + 2, 12, 11, col(0x28, 0xA8, 0x48)); txt(bx + 2, cy + 1, 0.36f, white, "A");
+                    float bx = (id == s->slot_b) ? cx + 14 : cx + 1;
+                    rect(bx, cy + 1, 11, 10, col(0x38, 0xA8, 0x48)); txt(bx + 3, cy, 0.34f, white, "A");
                 }
             }
-            if (i == g_sel_slot) rect_outline(cx - 1, cy - 1, cw + 2, ch + 2, 2, orange_sel);
-        }
-    } else if (g_tab == TAB_MAP) {
-        const float mx = px + 8, my = py + 24, cell = 10;
-        const char *era = (s->group == 0) ? "PRESENT" : (s->group == 1) ? "PAST" : "INDOORS";
-        txt(px + 10, py + 6, 0.45f, dark_ink, "MAP - %s", era);
-        rect(mx - 1, my - 1, 16 * cell + 2, 16 * cell + 2, col(0x20, 0x30, 0x48));
-        if (s->plausible && s->group <= 1) {
-            for (int i = 0; i < 256; i++) {
-                u32 c = g_visited[s->group][i] ? col(0x68, 0xB0, 0x78) : col(0x34, 0x46, 0x60);
-                if (i == s->room) c = orange_sel;
-                rect(mx + (i & 15) * cell, my + (i >> 4) * cell, cell - 1, cell - 1, c);
-            }
-        } else {
-            txt(mx + 34, my + 70, 0.50f, white, s->plausible ? "No Overworld Map" : "Waiting for Save...");
+            if (i == g_sel_slot) rect_outline(cx - 1, cy - 1, cw + 2, ch + 2, 2, gold_trim);
         }
     } else if (g_tab == TAB_QUEST) {
-        txt(px + 10, py + 8, 0.50f, dark_ink, "QUEST STATUS");
-        rect(px + 8, py + 26, pw - 16, 2, panel_bord);
+        rect(px + 56, py + 9, 70, 15, tile_bg);
+        rect_outline(px + 56, py + 9, 70, 15, 1, stone_edge);
+        txt(px + 70, py + 10, 0.40f, ink_dark, "QUEST");
         if (s->plausible) {
-            const char *era = (s->group == 0) ? "Present" : (s->group == 1) ? "Past" : "Dungeon/Indoors";
-            rect(px + 10, py + 36, pw - 20, 34, slot_bg);
-            txt(px + 16, py + 40, 0.44f, dark_ink, "Life Energy");
-            txt(px + 16, py + 54, 0.48f, col(0xB0, 0x18, 0x28), "%d / %d Hearts", s->health / 4, s->max_health / 4);
-            rect(px + 10, py + 76, pw - 20, 34, slot_bg);
-            txt(px + 16, py + 80, 0.44f, dark_ink, "Rupee Wallet");
-            txt(px + 16, py + 94, 0.48f, col(0x18, 0x78, 0x28), "%u Rupees", s->rupees);
-            rect(px + 10, py + 116, pw - 20, 44, slot_bg);
-            txt(px + 16, py + 120, 0.44f, dark_ink, "Current Location");
-            txt(px + 16, py + 134, 0.44f, dark_ink, "Era: %s", era);
-            txt(px + 16, py + 146, 0.44f, dark_ink, "Room ID: $%02X", s->room);
+            const char *era = (s->group == 0) ? "Present" : (s->group == 1) ? "Past" : "Dungeon / Indoors";
+            rect(px + 12, py + 34, pw - 24, 38, tile_bg); rect_outline(px + 12, py + 34, pw - 24, 38, 1, tile_edge);
+            txt(px + 18, py + 38, 0.38f, ink_muted, "LIFE ENERGY");
+            txt(px + 18, py + 52, 0.46f, col(0xC8, 0x24, 0x34), "%d / %d Hearts", s->health / 4, s->max_health / 4);
+            rect(px + 12, py + 80, pw - 24, 38, tile_bg); rect_outline(px + 12, py + 80, pw - 24, 38, 1, tile_edge);
+            txt(px + 18, py + 84, 0.38f, ink_muted, "RUPEE WALLET");
+            txt(px + 18, py + 98, 0.46f, col(0x24, 0x80, 0x38), "%u Rupees", s->rupees);
+            rect(px + 12, py + 126, pw - 24, 52, tile_bg); rect_outline(px + 12, py + 126, pw - 24, 52, 1, tile_edge);
+            txt(px + 18, py + 130, 0.38f, ink_muted, "LOCATION");
+            txt(px + 18, py + 144, 0.42f, ink_dark, "Era: %s", era);
+            txt(px + 18, py + 158, 0.42f, ink_dark, "Room ID: $%02X", s->room);
         } else {
-            txt(px + 16, py + 50, 0.45f, dark_ink, "Waiting for save file...");
+            txt(px + 22, py + 60, 0.44f, ink_muted, "Waiting for save file...");
         }
     }
-    const float rx = 190;
+
+    const float rx = 198;
     if (s->plausible) {
         int hearts = s->max_health / 4;
         for (int i = 0; i < hearts && i < 15; i++) {
             int fill = (int)s->health - i * 4;
             fill = fill < 0 ? 0 : (fill > 4 ? 4 : fill);
-            draw_heart(rx + (i % 5) * 24, 10 + (i / 5) * 20, 3, fill);
+            draw_heart(rx + (i % 5) * 23, 10 + (i / 5) * 19, 3, fill);
         }
-    } else {
-        txt(rx + 6, 16, 0.42f, dim, "No save loaded");
-    }
+    } else txt(rx + 6, 16, 0.40f, ink_muted, "No save loaded");
 
-    const float bx = 218, by = 128, ax = 282, ay = 114, rad = 25;
-    C2D_DrawCircleSolid(bx, by, 0.4f, rad + 2, col(0x40, 0x60, 0x90));
-    C2D_DrawCircleSolid(bx, by, 0.4f, rad, col(0x28, 0x48, 0x78));
-    C2D_DrawCircleSolid(bx - 16, by - 16, 0.4f, 9, col(0x38, 0x80, 0xE8));
-    txt(bx - 20, by - 23, 0.44f, white, "B");
-    if (s->plausible && s->slot_b) {
-        char lab[16]; item_label(s->slot_b, lab, sizeof lab);
-        txt(bx - 20, by - 6, 0.40f, white, "%s", lab);
-    }
+    const float bx = 224, by = 126, ax = 284, ay = 112, rad = 24;
+    C2D_DrawCircleSolid(bx, by, 0.4f, rad + 2, col(0x98, 0xA0, 0xB0));
+    C2D_DrawCircleSolid(bx, by, 0.4f, rad, white);
+    C2D_DrawCircleSolid(bx - 16, by - 16, 0.4f, 8, col(0x38, 0x80, 0xE8));
+    txt(bx - 19, by - 22, 0.40f, white, "B");
+    if (s->plausible && s->slot_b) { char lab[16]; item_label(s->slot_b, lab, sizeof lab); txt(bx - 18, by - 6, 0.38f, ink_dark, "%s", lab); }
 
-    C2D_DrawCircleSolid(ax, ay, 0.4f, rad + 2, col(0x40, 0x80, 0x58));
-    C2D_DrawCircleSolid(ax, ay, 0.4f, rad, col(0x24, 0x5E, 0x38));
-    C2D_DrawCircleSolid(ax - 16, ay - 16, 0.4f, 9, col(0x38, 0xB8, 0x58));
-    txt(ax - 20, ay - 23, 0.44f, white, "A");
-    if (s->plausible && s->slot_a) {
-        char lab[16]; item_label(s->slot_a, lab, sizeof lab);
-        txt(ax - 20, ay - 6, 0.40f, white, "%s", lab);
-    }
+    C2D_DrawCircleSolid(ax, ay, 0.4f, rad + 2, col(0x98, 0xA0, 0xB0));
+    C2D_DrawCircleSolid(ax, ay, 0.4f, rad, white);
+    C2D_DrawCircleSolid(ax - 16, ay - 16, 0.4f, 8, col(0x38, 0xA8, 0x48));
+    txt(ax - 19, ay - 22, 0.40f, white, "A");
+    if (s->plausible && s->slot_a) { char lab[16]; item_label(s->slot_a, lab, sizeof lab); txt(ax - 18, ay - 6, 0.38f, ink_dark, "%s", lab); }
 
-    rect(rx + 8, 172, 108, 26, col(0x14, 0x18, 0x26));
-    rect_outline(rx + 8, 172, 108, 26, 1, col(0x38, 0x48, 0x68));
-    draw_rupee_icon(rx + 16, 177);
-    if (s->plausible) txt(rx + 36, 176, 0.65f, white, "%03u", s->rupees);
-    else txt(rx + 36, 176, 0.65f, dim, "---");
+    draw_rupee_icon(rx + 28, 173);
+    if (s->plausible) txt(rx + 46, 172, 0.68f, ink_dark, "%03u", s->rupees);
+    else txt(rx + 46, 172, 0.68f, ink_muted, "---");
 
     for (int i = 2; i < BTN_COUNT; i++) {
         const Btn *b = &g_btns[i];
-        bool active = (b->action == ACT_TAB_ITEMS && g_tab == TAB_ITEMS && !g_settings) ||
-                      (b->action == ACT_TAB_MAP   && g_tab == TAB_MAP   && !g_settings) ||
-                      (b->action == ACT_TAB_QUEST && g_tab == TAB_QUEST && !g_settings) ||
+        bool active = (b->action == ACT_TAB_QUEST && g_tab == TAB_QUEST && !g_settings) ||
+                      (b->action == ACT_TAB_ITEMS && g_tab == TAB_ITEMS && !g_settings) ||
                       (b->action == ACT_SETTINGS  && g_settings);
-        rect(b->x, b->y, b->w, b->h, active ? tab_active : tab_idle);
-        rect_outline(b->x, b->y, b->w, b->h, 1, active ? orange_sel : col(0x50, 0x60, 0x80));
-        txt(b->x + 8, b->y + 5, 0.42f, white, "%s", b->label);
+        rect(b->x, b->y, b->w, b->h, active ? white : tab_bg);
+        rect_outline(b->x, b->y, b->w, b->h, active ? 2 : 1, active ? gold_trim : stone_edge);
+        txt(b->x + 10, b->y + 5, 0.42f, active ? col(0x28, 0x68, 0xB8) : ink_dark, "%s", b->label);
     }
 }
 
 static void handle_touch(u32 kdown)
 {
     if (!(kdown & KEY_TOUCH)) return;
-    touchPosition tp;
-    hidTouchRead(&tp);
+    touchPosition tp; hidTouchRead(&tp);
     for (int i = 0; i < BTN_COUNT; i++) {
         const Btn *b = &g_btns[i];
         if (tp.px < b->x || tp.px >= b->x + b->w || tp.py < b->y || tp.py >= b->y + b->h) continue;
         switch (b->action) {
-        case ACT_B:         g_hold[EMU_B] = 5; break;
-        case ACT_A:         g_hold[EMU_A] = 5; break;
-        case ACT_TAB_ITEMS: g_tab = TAB_ITEMS; g_settings = false; break;
-        case ACT_TAB_MAP:   g_tab = TAB_MAP;   g_settings = false; break;
+        case ACT_B: g_hold[EMU_B] = 5; break;
+        case ACT_A: g_hold[EMU_A] = 5; break;
         case ACT_TAB_QUEST: g_tab = TAB_QUEST; g_settings = false; break;
-        case ACT_START:     g_hold[EMU_START] = 5; break;
-        case ACT_SETTINGS:  g_settings = !g_settings; break;
+        case ACT_TAB_ITEMS: g_tab = TAB_ITEMS; g_settings = false; break;
+        case ACT_START: g_hold[EMU_START] = 5; break;
+        case ACT_SETTINGS: g_settings = !g_settings; break;
         }
         return;
     }
-    if (tp.px >= 6 && tp.px < 182 && tp.py >= 6 && tp.py < 204) {
+    if (tp.px >= 8 && tp.px < 190 && tp.py >= 6 && tp.py < 201) {
         if (g_settings) g_mode = (g_mode + 1) % MODE_COUNT;
         else if (g_tab == TAB_ITEMS) {
-            int col_i = (tp.px - 14) / 41, row_i = (tp.py - 16) / 46;
+            int col_i = (tp.px - 19) / 41, row_i = (tp.py - 35) / 40;
             if (col_i >= 0 && col_i < 4 && row_i >= 0 && row_i < 4) g_sel_slot = row_i * 4 + col_i;
         }
     }
@@ -302,17 +288,14 @@ static void handle_touch(u32 kdown)
 
 static void apply_buttons(u32 held)
 {
-    circlePosition cp;
-    hidCircleRead(&cp);
+    circlePosition cp; hidCircleRead(&cp);
     bool st[EMU_BUTTON_COUNT] = {0};
     st[EMU_RIGHT] = (held & KEY_DRIGHT) || cp.dx > 45;
     st[EMU_LEFT]  = (held & KEY_DLEFT)  || cp.dx < -45;
     st[EMU_UP]    = (held & KEY_DUP)    || cp.dy > 45;
     st[EMU_DOWN]  = (held & KEY_DDOWN)  || cp.dy < -45;
-    st[EMU_A]     = held & KEY_A;
-    st[EMU_B]     = held & KEY_B;
-    st[EMU_START] = held & KEY_START;
-    st[EMU_SELECT]= held & KEY_SELECT;
+    st[EMU_A] = held & KEY_A; st[EMU_B] = held & KEY_B;
+    st[EMU_START] = held & KEY_START; st[EMU_SELECT] = held & KEY_SELECT;
     for (int i = 0; i < EMU_BUTTON_COUNT; i++) {
         if (g_hold[i] > 0) { st[i] = true; g_hold[i]--; }
         emu_set_button(i, st[i]);
@@ -341,20 +324,14 @@ static void audio_init(void)
 
 static void audio_pump(bool drop)
 {
-    if (!g_audio || drop) {
-        int16_t tmp[512];
-        while (emu_audio_take(tmp, 256) == 256) {}
-        return;
-    }
+    if (!g_audio || drop) { int16_t tmp[512]; while (emu_audio_take(tmp, 256) == 256) {} return; }
     for (int i = 0; i < NWAVE; i++) {
         ndspWaveBuf *w = &g_wave[i];
         if (w->status != NDSP_WBUF_FREE && w->status != NDSP_WBUF_DONE) continue;
         int16_t *buf = (int16_t *)w->data_vaddr;
         size_t n = emu_audio_take(buf, WAVE_FRAMES);
         if (n == 0) break;
-        w->nsamples = n;
-        DSP_FlushDataCache(buf, n * 4);
-        ndspChnWaveBufAdd(0, w);
+        w->nsamples = n; DSP_FlushDataCache(buf, n * 4); ndspChnWaveBufAdd(0, w);
     }
 }
 
@@ -366,8 +343,7 @@ static bool find_rom(char *rom, size_t rn, char *sav, size_t sn)
 {
     DIR *d = opendir(DATA_DIR);
     if (!d) return false;
-    bool ok = false;
-    struct dirent *e;
+    bool ok = false; struct dirent *e;
     while ((e = readdir(d))) {
         size_t l = strlen(e->d_name);
         if (l > 4 && !strcasecmp(e->d_name + l - 4, ".gbc")) {
@@ -376,24 +352,16 @@ static bool find_rom(char *rom, size_t rn, char *sav, size_t sn)
             ok = true; break;
         }
     }
-    closedir(d);
-    return ok;
+    closedir(d); return ok;
 }
 
 int main(void)
 {
-    gfxInitDefault();
-    C3D_Init(C3D_DEFAULT_CMDBUF_SIZE);
-    C2D_Init(C2D_DEFAULT_MAX_OBJECTS);
-    C2D_Prepare();
-    osSetSpeedupEnable(true);
-
+    gfxInitDefault(); C3D_Init(C3D_DEFAULT_CMDBUF_SIZE); C2D_Init(C2D_DEFAULT_MAX_OBJECTS); C2D_Prepare(); osSetSpeedupEnable(true);
     C3D_RenderTarget *top = C2D_CreateScreenTarget(GFX_TOP, GFX_LEFT);
     C3D_RenderTarget *bot = C2D_CreateScreenTarget(GFX_BOTTOM, GFX_LEFT);
-    g_tbuf = C2D_TextBufNew(4096);
-    init_game_texture();
-    mkdir("sdmc:/3ds", 0777);
-    mkdir(DATA_DIR, 0777);
+    g_tbuf = C2D_TextBufNew(4096); init_game_texture();
+    mkdir("sdmc:/3ds", 0777); mkdir(DATA_DIR, 0777);
 
     char rom[256] = "", sav[256] = "";
     const char *error = NULL;
@@ -402,48 +370,35 @@ int main(void)
 
     bool running = error == NULL;
     if (running) { audio_init(); load_visited(); }
-    AgesState st = {0};
-    unsigned frame_count = 0;
+    AgesState st = {0}; unsigned frame_count = 0;
 
     while (aptMainLoop()) {
-        hidScanInput();
-        u32 kdown = hidKeysDown(), held = hidKeysHeld();
+        hidScanInput(); u32 kdown = hidKeysDown(), held = hidKeysHeld();
         if (running) {
             handle_touch(kdown);
             if (kdown & KEY_R) g_mode = (g_mode + 1) % MODE_COUNT;
             apply_buttons(held);
-            bool ff = held & KEY_L;
-            int steps = ff ? 4 : 1;
+            bool ff = held & KEY_L; int steps = ff ? 4 : 1;
             u64 t0 = svcGetSystemTick(); for (int i = 0; i < steps; i++) emu_run_frame(); g_us_emu = (unsigned)((svcGetSystemTick() - t0) / 268);
             u64 t1 = svcGetSystemTick(); upload_frame(emu_pixels()); g_us_up = (unsigned)((svcGetSystemTick() - t1) / 268);
-            ages_poll(&st);
-            track_room(&st);
-            audio_pump(ff);
+            ages_poll(&st); track_room(&st); audio_pump(ff);
             if (++frame_count % AUTOSAVE_FRAMES == 0) save_all();
         } else if (kdown & KEY_START) break;
 
-        g_ntext = 0;
-        C2D_TextBufClear(g_tbuf);
+        g_ntext = 0; C2D_TextBufClear(g_tbuf);
         C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
         C2D_TargetClear(top, C2D_Color32(0, 0, 0, 0xFF));
-        C2D_TargetClear(bot, C2D_Color32(0x1E, 0x24, 0x36, 0xFF));
-        C2D_SceneBegin(top);
-        if (running) draw_game();
+        C2D_TargetClear(bot, C2D_Color32(0xE8, 0xE4, 0xDA, 0xFF));
+        C2D_SceneBegin(top); if (running) draw_game();
         C2D_SceneBegin(bot);
         if (running) draw_bottom(&st);
-        else {
-            txt(8, 90, 0.5f, C2D_Color32(0xF0, 0xF0, 0xF0, 0xFF), "%s", error);
-            txt(8, 130, 0.5f, C2D_Color32(0x90, 0x90, 0xA0, 0xFF), "Press START to exit");
-        }
+        else { txt(8, 90, 0.5f, C2D_Color32(0x28, 0x30, 0x40, 0xFF), "%s", error); txt(8, 130, 0.5f, C2D_Color32(0x68, 0x72, 0x84, 0xFF), "Press START to exit"); }
         C3D_FrameEnd(0);
     }
 
     if (running) { save_all(); emu_shutdown(); }
     if (g_audio) { ndspExit(); linearFree(g_abuf); }
-    C2D_TextBufDelete(g_tbuf);
-    C2D_Fini();
-    C3D_Fini();
-    gfxExit();
+    C2D_TextBufDelete(g_tbuf); C2D_Fini(); C3D_Fini(); gfxExit();
     return 0;
 }
 

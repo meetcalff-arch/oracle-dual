@@ -2,26 +2,38 @@ name: Build 3DS app
 
 on:
   push:
-  workflow_dispatch:   # lets you press "Run workflow" manually
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     container: devkitpro/devkitarm:latest
     steps:
-      - name: Make sure git exists
-        run: command -v git >/dev/null || (apt-get update && apt-get install -y git)
+      - name: Install build tools (git, python3, curl, unzip, makerom, bannertool)
+        run: |
+          apt-get update && apt-get install -y git python3 curl unzip
+          curl -L https://github.com -o /tmp/makerom.zip
+          unzip -o /tmp/makerom.zip -d /usr/local/bin/ && chmod +x /usr/local/bin/makerom
+          curl -L https://github.com -o /tmp/bannertool.zip
+          unzip -o /tmp/bannertool.zip -d /tmp/bt && cp /tmp/bt/linux-x86_64/bannertool /usr/local/bin/ && chmod +x /usr/local/bin/bannertool
 
       - uses: actions/checkout@v4
 
-      - name: Install 3DS libraries (libctru, citro2d, citro3d)
+      - name: Install 3DS libraries
         run: dkp-pacman -Syu --noconfirm 3ds-dev || echo "install skipped"
 
-      - name: Build
+      - name: Generate Triforce icon, banner, and silent jingle
+        run: |
+          python3 meta/gen_assets.py
+          python3 -c 'import wave; w=wave.open("meta/silence.wav","wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050); w.writeframes(b"\x00\x00"*2205); w.close()'
+
+      - name: Build .3dsx and .cia
         run: make
 
-      - name: Upload the .3dsx
+      - name: Upload .cia and .3dsx
         uses: actions/upload-artifact@v4
         with:
           name: oracle_dual
-          path: oracle_dual.3dsx
+          path: |
+            oracle_dual.cia
+            oracle_dual.3dsx

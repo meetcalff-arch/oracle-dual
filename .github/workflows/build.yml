@@ -17,9 +17,6 @@ jobs:
       - name: Install 3DS libraries (libctru, citro2d, citro3d)
         run: dkp-pacman -Syu --noconfirm 3ds-dev || echo "install skipped"
 
-      - name: Get SameBoy
-        run: git clone --depth 1 https://github.com/LIJI32/SameBoy sameboy
-
       - name: Build
         run: make
 

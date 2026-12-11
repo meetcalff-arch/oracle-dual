@@ -362,7 +362,7 @@ int main(void)
     char rom[256] = "", sav[256] = "";
     const char *error = NULL;
     if (!find_rom(rom, sizeof rom, sav, sizeof sav)) error = "Put your Oracle of Ages .gbc in sdmc:/3ds/oracle-dual/";
-    else if (!emu_init(rom, BOOT_PATH, sav)) error = "Could not start: need cgb_boot.bin next to the ROM (and a valid .gbc)";
+    else if (!emu_init(rom, BOOT_PATH, sav)) error = "Could not start: the ROM is not a valid .gbc file";
 
     bool running = error == NULL;
     if (running) { audio_init(); load_visited(); }

@@ -120,5 +120,5 @@ AccessControlInfo:
    - fs:USER
    - gsp::Gpu
    - hid:USER
-   - ndsp::DSP
+   - dsp::DSP
    - ptm:u

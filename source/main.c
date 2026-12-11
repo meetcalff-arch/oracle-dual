@@ -63,7 +63,7 @@ static const ViewMode g_modes[] = {
     {"Stretch", 2.5f, 5.0f / 3, false}, {"1.5x", 1.5f, 1.5f, false},
 };
 #define MODE_COUNT ((int)(sizeof g_modes / sizeof g_modes[0]))
-static int g_mode = 0;
+static int g_mode = 2;
 
 static void draw_game(void)
 {
@@ -94,8 +94,8 @@ static const Btn g_btns[] = {
     {258,  86, 50, 50, NULL,    ACT_A},
     {  8, 208, 72, 26, "QUEST", ACT_TAB_QUEST},
     { 84, 208, 72, 26, "ITEMS", ACT_TAB_ITEMS},
-    {194, 208, 52, 26, "MENU",  ACT_START},
-    {250, 208, 56, 26, "SET",   ACT_SETTINGS},
+    {176, 208, 54, 26, "MENU",  ACT_START},
+    {234, 208, 78, 26, "OPTIONS", ACT_SETTINGS},
 };
 #define BTN_COUNT ((int)(sizeof g_btns / sizeof g_btns[0]))
 
@@ -194,14 +194,14 @@ static void draw_bottom(const AgesState *s)
     if (g_settings) {
         txt(px + 22, py + 12, 0.48f, ink_dark, "SETTINGS / DEBUG");
         rect(px + 14, py + 28, pw - 28, 1, stone_edge);
-        txt(px + 14, py + 36, 0.42f, ink_muted, "Top Screen Mode (Tap / R):");
+        txt(px + 14, py + 36, 0.42f, ink_muted, "Top Screen Mode (Tap):");
         rect(px + 14, py + 50, pw - 28, 22, tile_bg);
         rect_outline(px + 14, py + 50, pw - 28, 22, 1, gold_trim);
         txt(px + 22, py + 54, 0.46f, ink_dark, "%s", g_modes[g_mode].name);
         txt(px + 14, py + 82, 0.40f, ink_dark, "HP: %u/%u   Rupees: %u", s->health, s->max_health, s->rupees);
         txt(px + 14, py + 98, 0.40f, ink_dark, "Slot B: $%02X  Slot A: $%02X", s->slot_b, s->slot_a);
         txt(px + 14, py + 114, 0.40f, ink_dark, "Group: %02X   Room: %02X", s->group, s->room);
-        txt(px + 14, py + 170, 0.38f, ink_muted, "Tap SET again to close");
+        txt(px + 14, py + 170, 0.38f, ink_muted, "Tap OPTIONS again to close");
     } else if (g_tab == TAB_ITEMS) {
         rect(px + 56, py + 8, 70, 15, tile_bg);
         rect_outline(px + 56, py + 8, 70, 15, 1, stone_edge);
@@ -263,7 +263,7 @@ static void draw_bottom(const AgesState *s)
                       (b->action == ACT_SETTINGS  && g_settings);
         rect(b->x, b->y, b->w, b->h, active ? white : tab_bg);
         rect_outline(b->x, b->y, b->w, b->h, active ? 2 : 1, active ? gold_trim : stone_edge);
-        txt(b->x + 10, b->y + 6, 0.42f, active ? col(0x28, 0x68, 0xB8) : ink_dark, "%s", b->label);
+        txt(b->x + 6, b->y + 6, 0.42f, active ? col(0x28, 0x68, 0xB8) : ink_dark, "%s", b->label);
     }
 }
 static void select_or_swap(int target, bool plausible)
@@ -376,7 +376,6 @@ int main(void)
         hidScanInput(); u32 kdown = hidKeysDown(), held = hidKeysHeld();
         if (running) {
             handle_touch(kdown, st.plausible);
-            if (kdown & KEY_R) g_mode = (g_mode + 1) % MODE_COUNT;
             apply_buttons(held);
             bool ff = held & KEY_L; int steps = ff ? 4 : 1;
             u64 t0 = svcGetSystemTick(); for (int i = 0; i < steps; i++) emu_run_frame(); g_us_emu = (unsigned)((svcGetSystemTick() - t0) / 268);

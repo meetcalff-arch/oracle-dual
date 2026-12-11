@@ -589,7 +589,9 @@ void lcd_linetovram() {
 
 	work_scale = fb.delegate_scaling ? 1: scale;
 
-	dest = (density != 1) ? scalebuf : vdest;
+    if (!(R_LCDC & 0x80) || R_LY >= 144) return;
+    if (scale == 1) vdest = fb.ptr + R_LY * fb.pitch;
+    dest = (density != 1) ? scalebuf : vdest;
 	if(work_scale > MAX_SCALE) {
 		die("error: no code available to scale > %d!", MAX_SCALE);
 	}

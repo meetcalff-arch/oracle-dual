@@ -2,6 +2,7 @@
 #include "ages_ram.h"
 #include "emu.h"
 static unsigned bcd(uint8_t v) { return (v >> 4) * 10u + (v & 0x0F); }
+static uint8_t g_xy_slot[2] = {0, 0};
 void ages_poll(AgesState *s)
 {
     s->health     = emu_read(RAM_LINK_HEALTH);
@@ -9,28 +10,38 @@ void ages_poll(AgesState *s)
     s->rupees     = (uint16_t)(bcd(emu_read(RAM_RUPEES)) + 100u * bcd(emu_read(RAM_RUPEES + 1)));
     s->slot_b     = emu_read(RAM_INVENTORY_B);
     s->slot_a     = emu_read(RAM_INVENTORY_A);
+    s->slot_x     = g_xy_slot[0];
+    s->slot_y     = g_xy_slot[1];
     for (int i = 0; i < RAM_INVENTORY_SLOTS; i++)
         s->storage[i] = emu_read((uint16_t)(RAM_INVENTORY_STORE + i));
     s->room       = emu_read(RAM_ACTIVE_ROOM);
     s->group      = emu_read(RAM_ACTIVE_GROUP);
     s->plausible  = s->max_health >= 4 && s->max_health <= 56 && s->health <= s->max_health;
 }
-static uint16_t slot_addr(int slot)
+static uint8_t read_slot(int slot)
 {
-    if (slot >= 0 && slot < RAM_INVENTORY_SLOTS) return (uint16_t)(RAM_INVENTORY_STORE + slot);
-    if (slot == 16) return RAM_INVENTORY_B;
-    if (slot == 17) return RAM_INVENTORY_A;
+    if (slot >= 0 && slot < RAM_INVENTORY_SLOTS) return emu_read((uint16_t)(RAM_INVENTORY_STORE + slot));
+    if (slot == 16) return emu_read(RAM_INVENTORY_B);
+    if (slot == 17) return emu_read(RAM_INVENTORY_A);
+    if (slot == 18) return g_xy_slot[0];
+    if (slot == 19) return g_xy_slot[1];
     return 0;
+}
+static void write_slot(int slot, uint8_t val)
+{
+    if (slot >= 0 && slot < RAM_INVENTORY_SLOTS) emu_write((uint16_t)(RAM_INVENTORY_STORE + slot), val);
+    else if (slot == 16) emu_write(RAM_INVENTORY_B, val);
+    else if (slot == 17) emu_write(RAM_INVENTORY_A, val);
+    else if (slot == 18) g_xy_slot[0] = val;
+    else if (slot == 19) g_xy_slot[1] = val;
 }
 void ages_swap_any(int slot1, int slot2)
 {
-    if (slot1 == slot2) return;
-    uint16_t a1 = slot_addr(slot1), a2 = slot_addr(slot2);
-    if (!a1 || !a2) return;
-    uint8_t v1 = emu_read(a1), v2 = emu_read(a2);
+    if (slot1 == slot2 || slot1 < 0 || slot1 > 19 || slot2 < 0 || slot2 > 19) return;
+    uint8_t v1 = read_slot(slot1), v2 = read_slot(slot2);
     if (v1 == 0 && v2 == 0) return;
-    emu_write(a1, v2);
-    emu_write(a2, v1);
+    write_slot(slot1, v2);
+    write_slot(slot2, v1);
 }
 const char *ages_item_name(uint8_t id)
 {

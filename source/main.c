@@ -86,11 +86,13 @@ static void txt(float x, float y, float scale, u32 color, const char *fmt, ...)
     C2D_DrawText(t, C2D_WithColor, x, y, 0.5f, scale, scale, color);
 }
 
-enum { ACT_B, ACT_A, ACT_TAB_ITEMS, ACT_START, ACT_SETTINGS };
+enum { ACT_B, ACT_A, ACT_X, ACT_Y, ACT_TAB_ITEMS, ACT_START, ACT_SETTINGS };
 typedef struct { int x, y, w, h; const char *label; int action; } Btn;
 static const Btn g_btns[] = {
-    {198, 100, 50, 50, NULL,    ACT_B},
-    {258,  86, 50, 50, NULL,    ACT_A},
+    {236, 114, 38, 38, NULL,    ACT_B},
+    {274,  92, 38, 38, NULL,    ACT_A},
+    {236,  70, 38, 38, NULL,    ACT_X},
+    {198,  92, 38, 38, NULL,    ACT_Y},
     {  8, 208, 72, 26, "ITEMS", ACT_TAB_ITEMS},
     {176, 208, 54, 26, "MENU",  ACT_START},
     {234, 208, 78, 26, "OPTIONS", ACT_SETTINGS},
@@ -243,22 +245,26 @@ static void draw_bottom(const AgesState *s)
             draw_heart(rx + (i % 5) * 23, 10 + (i / 5) * 19, 3, fill);
         }
     } else txt(rx + 6, 16, 0.40f, ink_muted, "No save loaded");
-    const float bx = 223, by = 125, ax = 283, ay = 111, rad = 25;
-    C2D_DrawCircleSolid(bx, by, 0.4f, rad + 3, (g_sel_slot == 16) ? gold_trim : col(0x98, 0xA0, 0xB0));
-    C2D_DrawCircleSolid(bx, by, 0.4f, rad, white);
-    if (s->plausible && s->slot_b) draw_item_icon(s->slot_b, bx - 12, by - 12);
-    C2D_DrawCircleSolid(bx - 16, by - 16, 0.4f, 8, col(0x38, 0x80, 0xE8));
-    txt(bx - 19, by - 22, 0.40f, white, "B");
-    C2D_DrawCircleSolid(ax, ay, 0.4f, rad + 3, (g_sel_slot == 17) ? gold_trim : col(0x98, 0xA0, 0xB0));
-    C2D_DrawCircleSolid(ax, ay, 0.4f, rad, white);
-    if (s->plausible && s->slot_a) draw_item_icon(s->slot_a, ax - 12, ay - 12);
-    C2D_DrawCircleSolid(ax - 16, ay - 16, 0.4f, 8, col(0x38, 0xA8, 0x48));
-    txt(ax - 19, ay - 22, 0.40f, white, "A");
+    struct { float x, y; int slot; uint8_t item; u32 badge; const char *lbl; } fbtns[4] = {
+        {255, 133, 16, s->slot_b, col(0x38, 0x80, 0xE8), "B"},
+        {293, 111, 17, s->slot_a, col(0x38, 0xA8, 0x48), "A"},
+        {255,  89, 18, s->slot_x, col(0x48, 0x88, 0xE0), "X"},
+        {217, 111, 19, s->slot_y, col(0x38, 0xA8, 0x68), "Y"},
+    };
+    const float rad = 18;
+    for (int i = 0; i < 4; i++) {
+        float cx = fbtns[i].x, cy = fbtns[i].y;
+        C2D_DrawCircleSolid(cx, cy, 0.4f, rad + 2.5f, (g_sel_slot == fbtns[i].slot) ? gold_trim : col(0x98, 0xA0, 0xB0));
+        C2D_DrawCircleSolid(cx, cy, 0.4f, rad, white);
+        if (s->plausible && fbtns[i].item) draw_item_icon(fbtns[i].item, cx - 12, cy - 12);
+        C2D_DrawCircleSolid(cx - 12, cy - 12, 0.4f, 6.5f, fbtns[i].badge);
+        txt(cx - 15, cy - 17, 0.34f, white, "%s", fbtns[i].lbl);
+    }
     txt(rx + 6, 155, 0.34f, ink_muted, (g_sel_slot >= 0) ? "Tap target to swap" : "Tap item to select");
     draw_rupee_icon(rx + 28, 173);
     if (s->plausible) txt(rx + 46, 172, 0.68f, ink_dark, "%03u", s->rupees);
     else txt(rx + 46, 172, 0.68f, ink_muted, "---");
-    for (int i = 2; i < BTN_COUNT; i++) {
+    for (int i = 4; i < BTN_COUNT; i++) {
         const Btn *b = &g_btns[i];
         bool active = (b->action == ACT_TAB_ITEMS && !g_settings) ||
                       (b->action == ACT_SETTINGS  && g_settings);
@@ -284,6 +290,8 @@ static void handle_touch(u32 kdown, bool plausible)
         switch (b->action) {
         case ACT_B:         select_or_swap(16, plausible); break;
         case ACT_A:         select_or_swap(17, plausible); break;
+        case ACT_X:         select_or_swap(18, plausible); break;
+        case ACT_Y:         select_or_swap(19, plausible); break;
         case ACT_TAB_ITEMS: g_settings = false; break;
         case ACT_START:     g_hold[EMU_START] = 5; break;
         case ACT_SETTINGS:  g_settings = !g_settings; g_sel_slot = -1; break;
@@ -304,7 +312,7 @@ static void apply_buttons(u32 held)
     bool st[EMU_BUTTON_COUNT] = {0};
     st[EMU_RIGHT] = (held & KEY_DRIGHT) || cp.dx > 45; st[EMU_LEFT] = (held & KEY_DLEFT) || cp.dx < -45;
     st[EMU_UP] = (held & KEY_DUP) || cp.dy > 45; st[EMU_DOWN] = (held & KEY_DDOWN) || cp.dy < -45;
-    st[EMU_A] = held & KEY_A; st[EMU_B] = held & KEY_B;
+    static int active_xy = 0; int want_xy = (held & KEY_X) ? 18 : ((held & KEY_Y) ? 19 : 0); if (want_xy != active_xy) { if (active_xy) ages_swap_any(16, active_xy); if (want_xy) ages_swap_any(16, want_xy); active_xy = want_xy; } st[EMU_A] = held & KEY_A; st[EMU_B] = (held & KEY_B) || (active_xy != 0);
     st[EMU_START] = held & KEY_START; st[EMU_SELECT] = held & KEY_SELECT;
     for (int i = 0; i < EMU_BUTTON_COUNT; i++) {
         if (g_hold[i] > 0) { st[i] = true; g_hold[i]--; }

@@ -295,7 +295,7 @@ static void handle_touch(u32 kdown, bool plausible)
         case ACT_X:         select_or_swap(18, plausible); break;
         case ACT_Y:         select_or_swap(19, plausible); break;
         case ACT_TAB_ITEMS: g_settings = false; break;
-        case ACT_SAVE:      if (plausible && g_save_seq == 0) g_save_seq = 55; break;
+        case ACT_SAVE:      if (plausible && g_save_seq == 0) g_save_seq = 75; break;
         case ACT_START:     g_hold[EMU_START] = 5; break;
         case ACT_SETTINGS:  g_settings = !g_settings; g_sel_slot = -1; break;
         }
@@ -318,9 +318,9 @@ static void apply_buttons(u32 held)
     static int active_xy = 0; int want_xy = (held & KEY_X) ? 18 : ((held & KEY_Y) ? 19 : 0); if (want_xy != active_xy) { if (active_xy) ages_swap_any(16, active_xy); if (want_xy) ages_swap_any(16, want_xy); active_xy = want_xy; ages_set_xy_active(active_xy); } st[EMU_A] = held & KEY_A; st[EMU_B] = (held & KEY_B) || (active_xy != 0);
     st[EMU_START] = held & KEY_START; st[EMU_SELECT] = held & KEY_SELECT;
     if (g_save_seq > 0) {
-        if (g_save_seq >= 50) st[EMU_START] = true;
-        else if (g_save_seq >= 30 && g_save_seq <= 35) st[EMU_SELECT] = true;
-        else if (g_save_seq >= 10 && g_save_seq <= 15) st[EMU_SELECT] = true;
+        if (g_save_seq >= 70) st[EMU_START] = true;
+        else if (g_save_seq >= 37 && g_save_seq <= 42) st[EMU_SELECT] = true;
+        else if (g_save_seq >= 12 && g_save_seq <= 17) st[EMU_SELECT] = true;
         g_save_seq--;
     }
     for (int i = 0; i < EMU_BUTTON_COUNT; i++) {

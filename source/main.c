@@ -86,7 +86,7 @@ static void txt(float x, float y, float scale, u32 color, const char *fmt, ...)
     C2D_DrawText(t, C2D_WithColor, x, y, 0.5f, scale, scale, color);
 }
 
-enum { ACT_B, ACT_A, ACT_X, ACT_Y, ACT_TAB_ITEMS, ACT_START, ACT_SETTINGS };
+enum { ACT_B, ACT_A, ACT_X, ACT_Y, ACT_TAB_ITEMS, ACT_SAVE, ACT_START, ACT_SETTINGS };
 typedef struct { int x, y, w, h; const char *label; int action; } Btn;
 static const Btn g_btns[] = {
     {236, 114, 38, 38, NULL,    ACT_B},
@@ -94,6 +94,7 @@ static const Btn g_btns[] = {
     {236,  70, 38, 38, NULL,    ACT_X},
     {198,  92, 38, 38, NULL,    ACT_Y},
     {  8, 208, 72, 26, "ITEMS", ACT_TAB_ITEMS},
+    { 84, 208, 56, 26, "SAVE",  ACT_SAVE},
     {176, 208, 54, 26, "MENU",  ACT_START},
     {234, 208, 78, 26, "OPTIONS", ACT_SETTINGS},
 };
@@ -293,6 +294,7 @@ static void handle_touch(u32 kdown, bool plausible)
         case ACT_X:         select_or_swap(18, plausible); break;
         case ACT_Y:         select_or_swap(19, plausible); break;
         case ACT_TAB_ITEMS: g_settings = false; break;
+        case ACT_SAVE:      if (plausible) { g_hold[EMU_START] = g_hold[EMU_SELECT] = g_hold[EMU_A] = g_hold[EMU_B] = 6; } break;
         case ACT_START:     g_hold[EMU_START] = 5; break;
         case ACT_SETTINGS:  g_settings = !g_settings; g_sel_slot = -1; break;
         }

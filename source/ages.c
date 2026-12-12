@@ -17,7 +17,7 @@ void ages_poll(AgesState *s)
         s->storage[i] = emu_read((uint16_t)(RAM_INVENTORY_STORE + i));
     s->room       = emu_read(RAM_ACTIVE_ROOM);
     s->group      = emu_read(RAM_ACTIVE_GROUP);
-    s->plausible  = s->max_health >= 4 && s->max_health <= 56 && s->health <= s->max_health;
+    s->plausible  = emu_read(0xD000) != 0 && s->max_health >= 4 && s->max_health <= 56 && s->health <= s->max_health;
 }
 static uint8_t read_slot(int slot)
 {

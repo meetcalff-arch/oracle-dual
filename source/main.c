@@ -312,7 +312,7 @@ static void apply_buttons(u32 held)
     bool st[EMU_BUTTON_COUNT] = {0};
     st[EMU_RIGHT] = (held & KEY_DRIGHT) || cp.dx > 45; st[EMU_LEFT] = (held & KEY_DLEFT) || cp.dx < -45;
     st[EMU_UP] = (held & KEY_DUP) || cp.dy > 45; st[EMU_DOWN] = (held & KEY_DDOWN) || cp.dy < -45;
-    static int active_xy = 0; int want_xy = (held & KEY_X) ? 18 : ((held & KEY_Y) ? 19 : 0); if (want_xy != active_xy) { if (active_xy) ages_swap_any(16, active_xy); if (want_xy) ages_swap_any(16, want_xy); active_xy = want_xy; } st[EMU_A] = held & KEY_A; st[EMU_B] = (held & KEY_B) || (active_xy != 0);
+    static int active_xy = 0; int want_xy = (held & KEY_X) ? 18 : ((held & KEY_Y) ? 19 : 0); if (want_xy != active_xy) { if (active_xy) ages_swap_any(16, active_xy); if (want_xy) ages_swap_any(16, want_xy); active_xy = want_xy; ages_set_xy_active(active_xy); } st[EMU_A] = held & KEY_A; st[EMU_B] = (held & KEY_B) || (active_xy != 0);
     st[EMU_START] = held & KEY_START; st[EMU_SELECT] = held & KEY_SELECT;
     for (int i = 0; i < EMU_BUTTON_COUNT; i++) {
         if (g_hold[i] > 0) { st[i] = true; g_hold[i]--; }

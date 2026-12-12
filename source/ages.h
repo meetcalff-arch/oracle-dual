@@ -11,4 +11,5 @@ typedef struct {
 } AgesState;
 void ages_poll(AgesState *s);
 void ages_swap_any(int slot1, int slot2);
+void ages_set_xy_active(int slot);
 const char *ages_item_name(uint8_t id);

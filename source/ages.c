@@ -2,16 +2,17 @@
 #include "ages_ram.h"
 #include "emu.h"
 static unsigned bcd(uint8_t v) { return (v >> 4) * 10u + (v & 0x0F); }
-static uint8_t g_xy_slot[2] = {0, 0};
+static uint8_t g_xy_slot[2] = {0, 0}; static int g_xy_active = 0;
+void ages_set_xy_active(int slot) { g_xy_active = slot; }
 void ages_poll(AgesState *s)
 {
     s->health     = emu_read(RAM_LINK_HEALTH);
     s->max_health = emu_read(RAM_LINK_MAX_HEALTH);
     s->rupees     = (uint16_t)(bcd(emu_read(RAM_RUPEES)) + 100u * bcd(emu_read(RAM_RUPEES + 1)));
-    s->slot_b     = emu_read(RAM_INVENTORY_B);
+    s->slot_b     = (g_xy_active == 18) ? g_xy_slot[0] : ((g_xy_active == 19) ? g_xy_slot[1] : emu_read(RAM_INVENTORY_B));
     s->slot_a     = emu_read(RAM_INVENTORY_A);
-    s->slot_x     = g_xy_slot[0];
-    s->slot_y     = g_xy_slot[1];
+    s->slot_x     = (g_xy_active == 18) ? emu_read(RAM_INVENTORY_B) : g_xy_slot[0];
+    s->slot_y     = (g_xy_active == 19) ? emu_read(RAM_INVENTORY_B) : g_xy_slot[1];
     for (int i = 0; i < RAM_INVENTORY_SLOTS; i++)
         s->storage[i] = emu_read((uint16_t)(RAM_INVENTORY_STORE + i));
     s->room       = emu_read(RAM_ACTIVE_ROOM);
